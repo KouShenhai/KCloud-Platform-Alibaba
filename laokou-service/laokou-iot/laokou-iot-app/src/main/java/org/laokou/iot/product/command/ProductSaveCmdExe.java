@@ -17,13 +17,18 @@
 
 package org.laokou.iot.product.command;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
-import org.laokou.iot.product.dto.ProductSaveCmd;
-import org.springframework.stereotype.Component;
-import org.laokou.iot.product.convertor.ProductConvertor;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.product.ability.ProductDomainService;
+import org.laokou.iot.product.convertor.ProductConvertor;
+import org.laokou.iot.product.dto.ProductSaveCmd;
+import org.laokou.iot.product.factory.ProductDomainFactory;
+import org.laokou.iot.product.model.ProductA;
+import org.springframework.stereotype.Component;
 
 /**
  *
@@ -31,6 +36,7 @@ import org.laokou.iot.product.ability.ProductDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductSaveCmdExe {
@@ -41,9 +47,20 @@ public class ProductSaveCmdExe {
 
 	@CommandLog
 	public void executeVoid(ProductSaveCmd cmd) {
-		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> productDomainService.createProduct(ProductConvertor.toEntity(cmd.getCo())));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			ProductA productA = ProductDomainFactory.createProductA().create(ProductConvertor.toEntity(cmd.getCo()));
+			// 校验参数
+			productA.checkProductParam();
+			transactionalUtils.executeInTransaction(() -> productDomainService.createProduct(productA));
+		}
+		catch (Exception ex) {
+			log.error("保存产品失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

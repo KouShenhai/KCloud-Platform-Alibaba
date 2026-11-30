@@ -1,4 +1,3 @@
-import { pageProductCategory } from '@/services/iot/productCategory';
 import { modifyProduct, saveProduct } from '@/services/iot/product';
 import { useIntl } from '@@/exports';
 import {
@@ -6,6 +5,7 @@ import {
 	ProFormDigit,
 	ProFormSelect,
 	ProFormText,
+	ProFormTreeSelect,
 } from '@ant-design/pro-components';
 import { ProFormTextArea } from '@ant-design/pro-form';
 import { message } from 'antd';
@@ -18,6 +18,8 @@ interface ProductDrawerProps {
 	title: string;
 	readOnly: boolean;
 	dataSource: TableColumns;
+	categoryTree: any[];
+	deviceTypeOptions: { label: string; value: number }[];
 	onComponent: () => void;
 	requestId: string;
 	setRequestId: (requestId: string) => void;
@@ -41,6 +43,8 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 	title,
 	readOnly,
 	dataSource,
+	categoryTree,
+	deviceTypeOptions,
 	onComponent,
 	requestId,
 	setRequestId,
@@ -113,6 +117,7 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				name="name"
 				label={t('iot.product.name')}
 				placeholder={t('iot.product.placeholder.name')}
+				fieldProps={{ maxLength: 50 }}
 				rules={[
 					{
 						required: true,
@@ -121,7 +126,7 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				]}
 			/>
 
-			<ProFormSelect
+			<ProFormTreeSelect
 				disabled={loading}
 				name="categoryId"
 				label={t('iot.product.categoryId')}
@@ -134,17 +139,14 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 						message: t('iot.product.required.categoryId'),
 					},
 				]}
-				request={async () => {
-					return pageProductCategory({
-						pageNum: 1,
-						pageSize: 1000,
-						pageIndex: 0,
-					}).then((res) => {
-						return (res?.data?.records || []).map((item: any) => ({
-							label: item?.name,
-							value: item?.id,
-						}));
-					});
+				fieldProps={{
+					treeDefaultExpandAll: true,
+					treeData: categoryTree,
+					fieldNames: {
+						label: 'name',
+						value: 'id',
+						children: 'children',
+					},
 				}}
 			/>
 
@@ -160,28 +162,7 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 						message: t('iot.product.required.deviceType'),
 					},
 				]}
-				options={[
-					{
-						value: 1,
-						label: t('iot.product.deviceType.direct'),
-					},
-					{
-						value: 2,
-						label: t('iot.product.deviceType.gateway'),
-					},
-					{
-						value: 3,
-						label: t('iot.product.deviceType.monitor'),
-					},
-				]}
-			/>
-
-			<ProFormText
-				disabled={loading}
-				readonly={readOnly}
-				name="imgUrl"
-				label={t('iot.product.imgUrl')}
-				placeholder={t('iot.product.placeholder.imgUrl')}
+				options={deviceTypeOptions}
 			/>
 
 			<ProFormDigit
@@ -192,6 +173,12 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				placeholder={t('iot.product.placeholder.cpId')}
 				min={1}
 				fieldProps={{ precision: 0 }}
+				rules={[
+					{
+						required: true,
+						message: t('iot.product.required.cpId'),
+					},
+				]}
 			/>
 
 			<ProFormDigit
@@ -202,6 +189,21 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				placeholder={t('iot.product.placeholder.tpId')}
 				min={1}
 				fieldProps={{ precision: 0 }}
+				rules={[
+					{
+						required: true,
+						message: t('iot.product.required.tpId'),
+					},
+				]}
+			/>
+
+			<ProFormText
+				disabled={loading}
+				readonly={readOnly}
+				name="imgUrl"
+				label={t('iot.product.imgUrl')}
+				placeholder={t('iot.product.placeholder.imgUrl')}
+				fieldProps={{ maxLength: 400 }}
 			/>
 
 			<ProFormTextArea
@@ -209,6 +211,8 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				readonly={readOnly}
 				name="remark"
 				label={t('iot.product.remark')}
+				placeholder={t('iot.product.placeholder.remark')}
+				fieldProps={{ maxLength: 400 }}
 			/>
 
 			{readOnly && (

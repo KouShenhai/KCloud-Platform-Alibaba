@@ -15,9 +15,18 @@
  *
  */
 
-package org.laokou.iot.product.model;
+package org.laokou.iot.product.model.entity;
 
-import lombok.Data;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.laokou.common.i18n.annotation.Entity;
+
+import java.io.Serial;
+import java.io.Serializable;
 
 /**
  *
@@ -25,8 +34,16 @@ import lombok.Data;
  *
  * @author laokou
  */
-@Data
-public class ProductE {
+@Entity
+@Getter
+@Builder(toBuilder = true)
+@EqualsAndHashCode(callSuper = false)
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+public class ProductE implements Serializable {
+
+	@Serial
+	private static final long serialVersionUID = 1L;
 
 	/**
 	 * ID.

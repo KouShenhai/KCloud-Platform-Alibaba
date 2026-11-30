@@ -18,8 +18,12 @@
 package org.laokou.iot.product.convertor;
 
 import org.laokou.iot.product.dto.clientobject.ProductCO;
+import org.laokou.iot.product.factory.ProductDomainFactory;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
-import org.laokou.iot.product.model.ProductE;
+import org.laokou.iot.product.model.ProductA;
+import org.laokou.iot.product.model.entity.ProductE;
+
+import java.util.List;
 
 /**
  *
@@ -27,16 +31,15 @@ import org.laokou.iot.product.model.ProductE;
  *
  * @author laokou
  */
-public class ProductConvertor {
+public final class ProductConvertor {
 
-	public static ProductDO toDataObject(Long id, ProductE productE, boolean isInsert) {
+	private ProductConvertor() {
+	}
+
+	public static ProductDO toDataObject(ProductA productA) {
 		ProductDO productDO = new ProductDO();
-		if (isInsert) {
-			productDO.setId(id);
-		}
-		else {
-			productDO.setId(productE.getId());
-		}
+		ProductE productE = productA.getProductE();
+		productDO.setId(productA.getId());
 		productDO.setName(productE.getName());
 		productDO.setCategoryId(productE.getCategoryId());
 		productDO.setDeviceType(productE.getDeviceType());
@@ -47,8 +50,13 @@ public class ProductConvertor {
 		return productDO;
 	}
 
+	public static List<ProductCO> toClientObjects(List<ProductDO> list) {
+		return list.stream().map(ProductConvertor::toClientObject).toList();
+	}
+
 	public static ProductCO toClientObject(ProductDO productDO) {
 		ProductCO productCO = new ProductCO();
+		productCO.setId(productDO.getId());
 		productCO.setName(productDO.getName());
 		productCO.setCategoryId(productDO.getCategoryId());
 		productCO.setDeviceType(productDO.getDeviceType());
@@ -56,19 +64,22 @@ public class ProductConvertor {
 		productCO.setCpId(productDO.getCpId());
 		productCO.setTpId(productDO.getTpId());
 		productCO.setRemark(productDO.getRemark());
+		productCO.setCreateTime(productDO.getCreateTime());
 		return productCO;
 	}
 
 	public static ProductE toEntity(ProductCO productCO) {
-		ProductE productE = new ProductE();
-		productE.setName(productCO.getName());
-		productE.setCategoryId(productCO.getCategoryId());
-		productE.setDeviceType(productCO.getDeviceType());
-		productE.setImgUrl(productCO.getImgUrl());
-		productE.setCpId(productCO.getCpId());
-		productE.setTpId(productCO.getTpId());
-		productE.setRemark(productCO.getRemark());
-		return productE;
+		return ProductDomainFactory.createProductE()
+			.toBuilder()
+			.id(productCO.getId())
+			.name(productCO.getName())
+			.categoryId(productCO.getCategoryId())
+			.deviceType(productCO.getDeviceType())
+			.imgUrl(productCO.getImgUrl())
+			.cpId(productCO.getCpId())
+			.tpId(productCO.getTpId())
+			.remark(productCO.getRemark())
+			.build();
 	}
 
 }

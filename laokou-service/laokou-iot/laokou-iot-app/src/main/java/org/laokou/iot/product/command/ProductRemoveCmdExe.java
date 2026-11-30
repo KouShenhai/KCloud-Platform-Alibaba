@@ -17,12 +17,15 @@
 
 package org.laokou.iot.product.command;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
+import org.laokou.iot.product.ability.ProductDomainService;
 import org.laokou.iot.product.dto.ProductRemoveCmd;
 import org.springframework.stereotype.Component;
-import org.laokou.iot.product.ability.ProductDomainService;
 
 /**
  *
@@ -30,6 +33,7 @@ import org.laokou.iot.product.ability.ProductDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductRemoveCmdExe {
@@ -40,8 +44,18 @@ public class ProductRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(ProductRemoveCmd cmd) {
-		// 校验参数
-		transactionalUtils.executeInTransaction(() -> productDomainService.deleteProduct(cmd.getIds()));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			// 校验参数
+			transactionalUtils.executeInTransaction(() -> productDomainService.deleteProduct(cmd.getIds()));
+		}
+		catch (Exception ex) {
+			log.error("删除产品失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }
