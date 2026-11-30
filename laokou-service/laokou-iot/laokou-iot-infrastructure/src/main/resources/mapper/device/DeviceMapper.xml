@@ -24,13 +24,14 @@
 		id,
 		sn,
 		"name",
-		status,
+		state as status,
 		longitude,
 		latitude,
 		img_url,
 		address,
 		remark,
 		product_id,
+		gateway_id,
 		create_time
 	</sql>
 
@@ -43,10 +44,13 @@
 			and "name" like #{pageQuery.name}
 		</if>
 		<if test="pageQuery.status != null">
-			and status = #{pageQuery.status}
+			and state = #{pageQuery.status}
 		</if>
 		<if test="pageQuery.productId != null">
 			and product_id = #{pageQuery.productId}
+		</if>
+		<if test="pageQuery.gatewayId != null">
+			and gateway_id = #{pageQuery.gatewayId}
 		</if>
 		<if test="pageQuery.params.startTime != null and pageQuery.params.startTime != ''">
 			and create_time <![CDATA[ >= ]]> #{pageQuery.params.startTime}

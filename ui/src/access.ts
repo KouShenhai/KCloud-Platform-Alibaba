@@ -235,6 +235,26 @@ export default (initialState: any) => {
 			permissions?.includes('iot:device:export') &&
 			scopes?.includes('write'),
 
+		canDevicePreview:
+			permissions?.includes('iot:device:preview') &&
+			scopes?.includes('read'),
+
+		canDevicePropertyHistoryPage:
+			permissions?.includes('iot:device:page-property-history') &&
+			scopes?.includes('read'),
+
+		canDownReadDevicePropertiesCommand:
+			permissions?.includes('iot:device:read-device-properties-command') &&
+			scopes?.includes('write'),
+
+		canDownWriteDevicePropertiesCommand:
+			permissions?.includes('iot:device:write-device-properties-command') &&
+			scopes?.includes('write'),
+
+		canDeviceCommandPage:
+			permissions?.includes('iot:device:page-command') &&
+			scopes?.includes('read'),
+
 		canGatewayGetDetail:
 			permissions?.includes('iot:gateway:detail') &&
 			scopes?.includes('read'),

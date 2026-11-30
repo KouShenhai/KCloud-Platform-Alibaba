@@ -70,6 +70,16 @@ public final class DSConstants {
 		 */
 		public static final String PRODUCT_TABLE = "iot_product";
 
+		/**
+		 * 设备表.
+		 */
+		public static final String DEVICE_TABLE = "iot_device";
+
+		/**
+		 * 设备历史属性表.
+		 */
+		public static final String DEVICE_PROPERTY_TABLE = "iot_device_property";
+
 	}
 
 	public static final class Master {

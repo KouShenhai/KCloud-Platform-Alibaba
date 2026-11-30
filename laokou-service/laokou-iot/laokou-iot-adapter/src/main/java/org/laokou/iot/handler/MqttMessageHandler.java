@@ -32,6 +32,7 @@ import org.laokou.common.mqtt.client.message.MqttMessageType;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesDeviceMessage;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesGatewayMessage;
 import org.laokou.common.redis.util.RedisUtils;
+import org.laokou.iot.device.command.DevicePropertySaveCmdExe;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
@@ -49,10 +50,14 @@ public final class MqttMessageHandler {
 
 	private final RedisUtils redisUtils;
 
+	private final DevicePropertySaveCmdExe devicePropertySaveCmdExe;
+
 	private final DefaultRedisScript<@NonNull Long> script;
 
-	public MqttMessageHandler(RedisUtils redisUtils) throws IOException {
+	public MqttMessageHandler(RedisUtils redisUtils, DevicePropertySaveCmdExe devicePropertySaveCmdExe)
+			throws IOException {
 		this.redisUtils = redisUtils;
+		this.devicePropertySaveCmdExe = devicePropertySaveCmdExe;
 		this.script = new DefaultRedisScript<>(
 				ResourceExtUtils.getResource("lua/set_properties.lua").getContentAsString(StandardCharsets.UTF_8),
 				Long.class);
@@ -73,6 +78,11 @@ public final class MqttMessageHandler {
 	public void handleIotUpReportPropertiesDeviceMessage(List<byte[]> messages) {
 		List<Object> list = messages.stream().map(MqttForyFactory.INSTANCE::deserialize).toList();
 		Thread.startVirtualThread(() -> setPropertiesCache(list));
+		List<UpReportPropertiesDeviceMessage> deviceMessages = list.stream()
+			.filter(UpReportPropertiesDeviceMessage.class::isInstance)
+			.map(UpReportPropertiesDeviceMessage.class::cast)
+			.toList();
+		Thread.startVirtualThread(() -> devicePropertySaveCmdExe.executeBatch(deviceMessages));
 	}
 	// @formatter:on
 
@@ -104,7 +114,7 @@ public final class MqttMessageHandler {
 				args[2 * i + 1] = ForyJsonUtils.toJsonStr(msg.getProperties());
 			}
 			else if (obj instanceof UpReportPropertiesDeviceMessage msg) {
-				keys.add(RedisKeyUtils.getDevicePropertiesKey(msg.getTenantCode(), msg.getGatewaySn()));
+				keys.add(RedisKeyUtils.getDevicePropertiesKey(msg.getTenantCode(), msg.getDeviceSn()));
 				args[2 * i] = msg.getTimestamp();
 				args[2 * i + 1] = ForyJsonUtils.toJsonStr(msg.getProperties());
 			}

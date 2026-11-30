@@ -1,5 +1,4 @@
 import { modifyDevice, saveDevice } from '@/services/iot/device';
-import { pageProduct } from '@/services/iot/product';
 import { useIntl } from '@@/exports';
 import {
 	DrawerForm,
@@ -18,6 +17,8 @@ interface DeviceDrawerProps {
 	title: string;
 	readOnly: boolean;
 	dataSource: TableColumns;
+	productOptions: { label: string; value: number | string }[];
+	gatewayOptions: { label: string; value: number | string }[];
 	onComponent: () => void;
 	requestId: string;
 	setRequestId: (requestId: string) => void;
@@ -29,6 +30,7 @@ type TableColumns = {
 	name: string | undefined;
 	status: number | undefined;
 	productId: number | undefined;
+	gatewayId: number | undefined;
 	longitude: number | undefined;
 	latitude: number | undefined;
 	imgUrl: string | undefined;
@@ -43,6 +45,8 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 	title,
 	readOnly,
 	dataSource,
+	productOptions,
+	gatewayOptions,
 	onComponent,
 	requestId,
 	setRequestId,
@@ -115,6 +119,7 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				name="sn"
 				label={t('iot.device.sn')}
 				placeholder={t('iot.device.placeholder.sn')}
+				fieldProps={{ maxLength: 64 }}
 				rules={[
 					{
 						required: true,
@@ -129,6 +134,7 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				name="name"
 				label={t('iot.device.name')}
 				placeholder={t('iot.device.placeholder.name')}
+				fieldProps={{ maxLength: 50 }}
 				rules={[
 					{
 						required: true,
@@ -168,24 +174,23 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				readonly={readOnly}
 				allowClear={true}
 				placeholder={t('iot.device.placeholder.productId')}
+				options={productOptions}
 				rules={[
 					{
 						required: true,
 						message: t('iot.device.required.productId'),
 					},
 				]}
-				request={async () => {
-					return pageProduct({
-						pageNum: 1,
-						pageSize: 1000,
-						pageIndex: 0,
-					}).then((res) => {
-						return (res?.data?.records || []).map((item: any) => ({
-							label: item?.name,
-							value: item?.id,
-						}));
-					});
-				}}
+			/>
+
+			<ProFormSelect
+				disabled={loading}
+				name="gatewayId"
+				label={t('iot.device.gatewayId')}
+				readonly={readOnly}
+				allowClear={true}
+				placeholder={t('iot.device.placeholder.gatewayId')}
+				options={gatewayOptions}
 			/>
 
 			<ProFormDigit
@@ -212,6 +217,7 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				name="imgUrl"
 				label={t('iot.device.imgUrl')}
 				placeholder={t('iot.device.placeholder.imgUrl')}
+				fieldProps={{ maxLength: 400 }}
 			/>
 
 			<ProFormText
@@ -220,6 +226,7 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				name="address"
 				label={t('iot.device.address')}
 				placeholder={t('iot.device.placeholder.address')}
+				fieldProps={{ maxLength: 200 }}
 			/>
 
 			<ProFormTextArea
@@ -227,6 +234,7 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				readonly={readOnly}
 				name="remark"
 				label={t('iot.device.remark')}
+				fieldProps={{ maxLength: 400 }}
 			/>
 
 			{readOnly && (

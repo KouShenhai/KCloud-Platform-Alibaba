@@ -17,13 +17,18 @@
 
 package org.laokou.iot.device.command;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
-import org.laokou.iot.device.dto.DeviceSaveCmd;
-import org.springframework.stereotype.Component;
-import org.laokou.iot.device.convertor.DeviceConvertor;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.device.ability.DeviceDomainService;
+import org.laokou.iot.device.convertor.DeviceConvertor;
+import org.laokou.iot.device.dto.DeviceSaveCmd;
+import org.laokou.iot.device.factory.DeviceDomainFactory;
+import org.laokou.iot.device.model.DeviceA;
+import org.springframework.stereotype.Component;
 
 /**
  *
@@ -31,6 +36,7 @@ import org.laokou.iot.device.ability.DeviceDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DeviceSaveCmdExe {
@@ -41,8 +47,20 @@ public class DeviceSaveCmdExe {
 
 	@CommandLog
 	public void executeVoid(DeviceSaveCmd cmd) {
-		transactionalUtils
-			.executeInTransaction(() -> deviceDomainService.createDevice(DeviceConvertor.toEntity(cmd.getCo())));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			DeviceA deviceA = DeviceDomainFactory.createDeviceA().create(DeviceConvertor.toEntity(cmd.getCo()));
+			// 校验参数
+			deviceA.checkDeviceParam();
+			transactionalUtils.executeInTransaction(() -> deviceDomainService.createDevice(deviceA));
+		}
+		catch (Exception ex) {
+			log.error("保存设备失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

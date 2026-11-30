@@ -21,22 +21,39 @@ import lombok.RequiredArgsConstructor;
 import org.laokou.common.i18n.dto.Page;
 import org.laokou.common.i18n.dto.Result;
 import org.laokou.iot.device.api.DevicesServiceI;
+import org.laokou.iot.device.command.DeviceDownCommandCmdExe;
 import org.laokou.iot.device.command.DeviceExportCmdExe;
 import org.laokou.iot.device.command.DeviceImportCmdExe;
 import org.laokou.iot.device.command.DeviceModifyCmdExe;
 import org.laokou.iot.device.command.DeviceRemoveCmdExe;
 import org.laokou.iot.device.command.DeviceSaveCmdExe;
+import org.laokou.iot.device.command.query.DeviceCommandPageQryExe;
 import org.laokou.iot.device.command.query.DeviceGetQryExe;
 import org.laokou.iot.device.command.query.DevicePageQryExe;
+import org.laokou.iot.device.command.query.DevicePropertiesGetQryExe;
+import org.laokou.iot.device.command.query.DevicePropertyHistoryPageQryExe;
+import org.laokou.iot.device.dto.DeviceCommandPageQry;
+import org.laokou.iot.device.dto.DeviceDownCommandCmd;
 import org.laokou.iot.device.dto.DeviceExportCmd;
 import org.laokou.iot.device.dto.DeviceGetQry;
 import org.laokou.iot.device.dto.DeviceImportCmd;
 import org.laokou.iot.device.dto.DeviceModifyCmd;
 import org.laokou.iot.device.dto.DevicePageQry;
+import org.laokou.iot.device.dto.DevicePropertiesGetQry;
+import org.laokou.iot.device.dto.DevicePropertyHistoryPageQry;
 import org.laokou.iot.device.dto.DeviceRemoveCmd;
 import org.laokou.iot.device.dto.DeviceSaveCmd;
 import org.laokou.iot.device.dto.clientobject.DeviceCO;
+import org.laokou.iot.device.dto.clientobject.DevicePropertiesCO;
+import org.laokou.iot.device.dto.clientobject.DevicePropertyHistoryCO;
+import org.laokou.iot.gateway.dto.clientobject.GatewayCommandCO;
+import org.laokou.iot.gateway.dto.clientobject.GatewayCommandReplyCO;
+import org.laokou.iot.gateway.model.enums.Command;
 import org.springframework.stereotype.Service;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
 
 /**
  *
@@ -61,6 +78,14 @@ public class DevicesServiceImpl implements DevicesServiceI {
 	private final DevicePageQryExe devicePageQryExe;
 
 	private final DeviceGetQryExe deviceGetQryExe;
+
+	private final DevicePropertiesGetQryExe devicePropertiesGetQryExe;
+
+	private final DevicePropertyHistoryPageQryExe devicePropertyHistoryPageQryExe;
+
+	private final DeviceDownCommandCmdExe deviceDownCommandCmdExe;
+
+	private final DeviceCommandPageQryExe deviceCommandPageQryExe;
 
 	@Override
 	public void saveDevice(DeviceSaveCmd cmd) {
@@ -95,6 +120,33 @@ public class DevicesServiceImpl implements DevicesServiceI {
 	@Override
 	public Result<DeviceCO> getDeviceById(DeviceGetQry qry) {
 		return deviceGetQryExe.execute(qry);
+	}
+
+	@Override
+	public Result<DevicePropertiesCO> getDevicePropertiesById(DevicePropertiesGetQry qry) {
+		return devicePropertiesGetQryExe.execute(qry);
+	}
+
+	@Override
+	public Result<Page<DevicePropertyHistoryCO>> pageDevicePropertyHistory(DevicePropertyHistoryPageQry qry) {
+		return devicePropertyHistoryPageQryExe.execute(qry);
+	}
+
+	@Override
+	public CompletableFuture<GatewayCommandReplyCO> downReadDevicePropertiesCommand(DeviceDownCommandCmd cmd)
+			throws ExecutionException, InterruptedException, TimeoutException {
+		return deviceDownCommandCmdExe.execute(cmd, Command.READ_DEVICE_PROPERTIES);
+	}
+
+	@Override
+	public CompletableFuture<GatewayCommandReplyCO> downWriteDevicePropertiesCommand(DeviceDownCommandCmd cmd)
+			throws ExecutionException, InterruptedException, TimeoutException {
+		return deviceDownCommandCmdExe.execute(cmd, Command.WRITE_DEVICE_PROPERTIES);
+	}
+
+	@Override
+	public Result<Page<GatewayCommandCO>> pageDeviceCommand(DeviceCommandPageQry qry) {
+		return deviceCommandPageQryExe.execute(qry);
 	}
 
 }

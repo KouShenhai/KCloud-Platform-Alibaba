@@ -17,12 +17,15 @@
 
 package org.laokou.iot.device.command;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
+import org.laokou.iot.device.ability.DeviceDomainService;
 import org.laokou.iot.device.dto.DeviceRemoveCmd;
 import org.springframework.stereotype.Component;
-import org.laokou.iot.device.ability.DeviceDomainService;
 
 /**
  *
@@ -30,6 +33,7 @@ import org.laokou.iot.device.ability.DeviceDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DeviceRemoveCmdExe {
@@ -40,8 +44,17 @@ public class DeviceRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(DeviceRemoveCmd cmd) {
-		// 校验参数
-		transactionalUtils.executeInTransaction(() -> deviceDomainService.deleteDevice(cmd.getIds()));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			transactionalUtils.executeInTransaction(() -> deviceDomainService.deleteDevice(cmd.getIds()));
+		}
+		catch (Exception ex) {
+			log.error("删除设备失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

@@ -1,4 +1,9 @@
+import {
+	DeviceCommandModal,
+	type DeviceCommandMode,
+} from '@/pages/IoT/Device/DeviceCommandModal';
 import { DeviceDrawer } from '@/pages/IoT/Device/DeviceDrawer';
+import { DevicePreviewDrawer } from '@/pages/IoT/Device/DevicePreviewDrawer';
 import {
 	exportDevice,
 	getDeviceById,
@@ -6,6 +11,7 @@ import {
 	pageDevice,
 	removeDevice,
 } from '@/services/iot/device';
+import { pageGateway } from '@/services/iot/gateway';
 import { pageProduct } from '@/services/iot/product';
 import { trim } from '@/utils/format';
 import { useAccess, useIntl } from '@@/exports';
@@ -17,11 +23,26 @@ import {
 } from '@ant-design/icons';
 import { ProColumns, ProTable } from '@ant-design/pro-components';
 import type { ActionType } from '@ant-design/pro-components';
-import { Button, message, Modal, Upload } from 'antd';
+import { Button, message, Modal, Tag, Upload } from 'antd';
 import type { UploadProps } from 'antd';
 import { TableRowSelection } from 'antd/es/table/interface';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { v7 as uuidV7 } from 'uuid';
+
+type TableColumns = {
+	id: number;
+	sn: string | undefined;
+	name: string | undefined;
+	status: number | undefined;
+	productId: number | undefined;
+	gatewayId: number | undefined;
+	longitude: number | undefined;
+	latitude: number | undefined;
+	imgUrl: string | undefined;
+	address: string | undefined;
+	remark: string | undefined;
+	createTime: string | undefined;
+};
 
 export default () => {
 	const access = useAccess();
@@ -30,29 +51,67 @@ export default () => {
 		intl.formatMessage({ id }, values);
 	const actionRef = useRef<ActionType | null>(null);
 	const [modalVisit, setModalVisit] = useState(false);
+	const [previewDevice, setPreviewDevice] = useState<TableColumns>();
+	const [commandState, setCommandState] = useState<{
+		mode: DeviceCommandMode;
+		device: TableColumns;
+	} | null>(null);
 	const [dataSource, setDataSource] = useState<any>({});
 	const [title, setTitle] = useState('');
 	const [readOnly, setReadOnly] = useState(false);
 	const [ids, setIds] = useState<any>([]);
-	const [productMap, setProductMap] = useState<Record<number, string>>({});
+	const [productOptions, setProductOptions] = useState<
+		{ label: string; value: number | string }[]
+	>([]);
+	const [productMap, setProductMap] = useState<Record<string, string>>({});
+	const [gatewayOptions, setGatewayOptions] = useState<
+		{ label: string; value: number | string }[]
+	>([]);
+	const [gatewayMap, setGatewayMap] = useState<Record<string, string>>({});
 	const [requestId, setRequestId] = useState('');
 	const [importLoading, setImportLoading] = useState(false);
 	const [exportLoading, setExportLoading] = useState(false);
 	const [exportParam, setExportParam] = useState<any>({});
 
-	type TableColumns = {
-		id: number;
-		sn: string | undefined;
-		name: string | undefined;
-		status: number | undefined;
-		productId: number | undefined;
-		longitude: number | undefined;
-		latitude: number | undefined;
-		imgUrl: string | undefined;
-		address: string | undefined;
-		remark: string | undefined;
-		createTime: string | undefined;
+	const loadProductOptions = async () => {
+		const res = await pageProduct({
+			pageNum: 1,
+			pageSize: 1000,
+			pageIndex: 0,
+		});
+		const records = res?.data?.records || [];
+		const map: Record<string, string> = {};
+		const options = records.map((item: any) => {
+			map[String(item?.id)] = item?.name;
+			return { label: item?.name, value: item?.id };
+		});
+		setProductMap(map);
+		setProductOptions(options);
 	};
+
+	const loadGatewayOptions = async () => {
+		const res = await pageGateway({
+			pageNum: 1,
+			pageSize: 1000,
+			pageIndex: 0,
+		});
+		const records = res?.data?.records || [];
+		const map: Record<string, string> = {};
+		const options = records.map((item: any) => {
+			map[String(item?.id)] = item?.name || item?.sn;
+			return {
+				label: item?.name ? `${item.name} (${item.sn})` : item?.sn,
+				value: item?.id,
+			};
+		});
+		setGatewayMap(map);
+		setGatewayOptions(options);
+	};
+
+	useEffect(() => {
+		loadProductOptions().catch(console.log);
+		loadGatewayOptions().catch(console.log);
+	}, []);
 
 	const getPageQueryParam = (params: any) => {
 		const param = {
@@ -63,6 +122,7 @@ export default () => {
 			name: trim(params?.name),
 			status: params?.status,
 			productId: params?.productId,
+			gatewayId: params?.gatewayId,
 			params: {
 				startTime: params?.startDate
 					? `${params.startDate} 00:00:00`
@@ -96,30 +156,13 @@ export default () => {
 		},
 	};
 
-	const loadProductOptions = async () => {
-		return pageProduct({
-			pageNum: 1,
-			pageSize: 1000,
-			pageIndex: 0,
-		}).then((res) => {
-			const records = res?.data?.records || [];
-			const map: Record<number, string> = {};
-			const options = records.map((item: any) => {
-				map[item?.id] = item?.name;
-				return { label: item?.name, value: item?.id };
-			});
-			setProductMap(map);
-			return options;
-		});
-	};
-
 	const rowSelection: TableRowSelection<TableColumns> = {
 		onChange: (selectedRowKeys) => {
-			const ids: number[] = [];
+			const selectedIds: number[] = [];
 			selectedRowKeys.forEach((item) => {
-				ids.push(item as number);
+				selectedIds.push(item as number);
 			});
-			setIds(ids);
+			setIds(selectedIds);
 		},
 	};
 
@@ -167,6 +210,15 @@ export default () => {
 					},
 				],
 			},
+			render: (_, record) => (
+				<Tag color={record?.status === 0 ? 'green' : 'red'}>
+					{t(
+						record?.status === 0
+							? 'iot.device.status.online'
+							: 'iot.device.status.offline',
+					)}
+				</Tag>
+			),
 		},
 		{
 			title: t('iot.device.productId'),
@@ -176,13 +228,29 @@ export default () => {
 			ellipsis: true,
 			fieldProps: {
 				placeholder: t('iot.device.placeholder.productId'),
-			},
-			request: async () => {
-				return loadProductOptions();
+				options: productOptions,
 			},
 			render: (_, record) => {
-				return record?.productId !== undefined
-					? productMap[record.productId] || record.productId
+				return record?.productId !== undefined &&
+					record?.productId !== null
+					? productMap[String(record.productId)] || record.productId
+					: '-';
+			},
+		},
+		{
+			title: t('iot.device.gatewayId'),
+			key: 'gatewayId',
+			dataIndex: 'gatewayId',
+			valueType: 'select',
+			ellipsis: true,
+			fieldProps: {
+				placeholder: t('iot.device.placeholder.gatewayId'),
+				options: gatewayOptions,
+			},
+			render: (_, record) => {
+				return record?.gatewayId !== undefined &&
+					record?.gatewayId !== null
+					? gatewayMap[String(record.gatewayId)] || record.gatewayId
 					: '-';
 			},
 		},
@@ -204,7 +272,7 @@ export default () => {
 		},
 		{
 			title: t('common.createTime'),
-			dataIndex: 'createTime',
+			dataIndex: 'createTimeValue',
 			valueType: 'dateRange',
 			hideInTable: true,
 			fieldProps: {
@@ -226,7 +294,36 @@ export default () => {
 			title: t('common.operation'),
 			valueType: 'option',
 			key: 'option',
+			width: 300,
 			render: (_, record) => [
+				access.canDevicePreview && (
+					<a
+						key="preview"
+						onClick={() => setPreviewDevice(record)}
+					>
+						{t('iot.device.preview.button')}
+					</a>
+				),
+				access.canDownReadDevicePropertiesCommand && (
+					<a
+						key="read"
+						onClick={() =>
+							setCommandState({ mode: 'read', device: record })
+						}
+					>
+						{t('iot.device.command.readButton')}
+					</a>
+				),
+				access.canDownWriteDevicePropertiesCommand && (
+					<a
+						key="write"
+						onClick={() =>
+							setCommandState({ mode: 'write', device: record })
+						}
+					>
+						{t('iot.device.command.writeButton')}
+					</a>
+				),
 				access.canDeviceGetDetail && (
 					<a
 						key="get"
@@ -289,12 +386,34 @@ export default () => {
 
 	return (
 		<>
+			{access.canDevicePreview && previewDevice && (
+				<DevicePreviewDrawer
+					key={previewDevice.id}
+					id={previewDevice.id}
+					gatewayMap={gatewayMap}
+					gatewayOptions={gatewayOptions}
+					onClose={() => setPreviewDevice(undefined)}
+				/>
+			)}
+
+			{commandState && (
+				<DeviceCommandModal
+					open={Boolean(commandState)}
+					mode={commandState.mode}
+					device={commandState.device}
+					gatewayOptions={gatewayOptions}
+					onClose={() => setCommandState(null)}
+				/>
+			)}
+
 			<DeviceDrawer
 				modalVisit={modalVisit}
 				setModalVisit={setModalVisit}
 				title={title}
 				readOnly={readOnly}
 				dataSource={dataSource}
+				productOptions={productOptions}
+				gatewayOptions={gatewayOptions}
 				onComponent={async () => {
 					// @ts-ignore
 					actionRef?.current?.reload();
@@ -342,8 +461,9 @@ export default () => {
 									id: undefined,
 									sn: '',
 									name: '',
-									status: undefined,
+									status: 1,
 									productId: undefined,
+									gatewayId: undefined,
 									longitude: undefined,
 									latitude: undefined,
 									imgUrl: '',
@@ -362,18 +482,18 @@ export default () => {
 							danger
 							icon={<DeleteOutlined />}
 							onClick={() => {
+								if (ids.length === 0) {
+									message
+										.warning(t('toast.selectAtLeastOne'))
+										.then();
+									return;
+								}
 								Modal.confirm({
 									title: t('confirm.deleteTitle'),
 									content: t('confirm.deleteContent'),
 									okText: t('common.ok'),
 									cancelText: t('common.cancel'),
 									onOk: async () => {
-										if (ids.length === 0) {
-											message
-												.warning(t('toast.selectAtLeastOne'))
-												.then();
-											return;
-										}
 										removeDevice(ids).then((res) => {
 											if (res.code === 'OK') {
 												message

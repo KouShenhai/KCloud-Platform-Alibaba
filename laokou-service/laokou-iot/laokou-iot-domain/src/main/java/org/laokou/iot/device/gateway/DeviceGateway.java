@@ -17,7 +17,8 @@
 
 package org.laokou.iot.device.gateway;
 
-import org.laokou.iot.device.model.DeviceE;
+import org.laokou.iot.device.model.DeviceA;
+import org.laokou.iot.device.model.DevicePropertyA;
 
 /**
  *
@@ -30,12 +31,12 @@ public interface DeviceGateway {
 	/**
 	 * 新增设备.
 	 */
-	void createDevice(DeviceE deviceE);
+	void createDevice(DeviceA deviceA);
 
 	/**
 	 * 修改设备.
 	 */
-	void updateDevice(DeviceE deviceE);
+	void updateDevice(DeviceA deviceA);
 
 	/**
 	 * 删除设备.
@@ -43,23 +44,8 @@ public interface DeviceGateway {
 	void deleteDevice(Long[] ids);
 
 	/**
-	 * 设备序列号是否已存在（修改时排除自身）.
+	 * 新增设备历史属性.
 	 */
-	boolean existsSn(Long id, String sn);
-
-	/**
-	 * 设备是否存在.
-	 */
-	boolean existsDevice(Long id);
-
-	/**
-	 * 设备是否全部存在.
-	 */
-	boolean existsDevice(Long[] ids);
-
-	/**
-	 * 产品是否存在.
-	 */
-	boolean existsProduct(Long productId);
+	void createDeviceProperty(DevicePropertyA devicePropertyA);
 
 }

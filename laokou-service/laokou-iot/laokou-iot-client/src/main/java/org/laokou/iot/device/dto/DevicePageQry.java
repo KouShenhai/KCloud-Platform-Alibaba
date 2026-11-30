@@ -55,6 +55,11 @@ public class DevicePageQry extends PageQuery {
 	 */
 	private Long productId;
 
+	/**
+	 * 网关ID.
+	 */
+	private Long gatewayId;
+
 	public void setSn(String sn) {
 		this.sn = StringExtUtils.like(StringExtUtils.trim(sn));
 	}

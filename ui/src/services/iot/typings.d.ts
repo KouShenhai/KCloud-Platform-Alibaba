@@ -52,6 +52,7 @@ declare namespace API {
 		address?: string;
 		remark?: string;
 		productId?: number;
+		gatewayId?: number;
 	};
 
 	type DeviceModifyCmd = {
@@ -73,10 +74,18 @@ declare namespace API {
 		address?: string;
 		remark?: string;
 		productId?: number;
+		gatewayId?: number;
 	};
 
 	type DeviceSaveCmd = {
 		co?: DeviceCO;
+	};
+
+	type DeviceDownCommandCmd = {
+		gatewayId?: number;
+		deviceId?: number;
+		command?: string;
+		param?: Record<string, any>;
 	};
 
 	type getByIdParams = {
@@ -208,6 +217,8 @@ declare namespace API {
 		remark?: string;
 		/** 产品ID */
 		productId?: number;
+		/** 网关ID */
+		gatewayId?: number;
 		/** 创建时间 */
 		createTime?: string;
 	};

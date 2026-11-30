@@ -15,67 +15,32 @@
  *
  */
 
-package org.laokou.iot.device.model;
+package org.laokou.iot.device.dto;
 
 import lombok.Data;
+import org.laokou.common.i18n.dto.PageQuery;
 
 /**
- *
- * 设备领域对象【实体】.
+ * 分页查询设备历史属性请求.
  *
  * @author laokou
  */
 @Data
-public class DeviceE {
+public class DevicePropertyHistoryPageQry extends PageQuery {
 
 	/**
-	 * ID.
+	 * 设备ID.
 	 */
-	private Long id;
+	private Long deviceId;
 
 	/**
 	 * 设备序列号.
 	 */
-	private String sn;
+	private String deviceSn;
 
 	/**
-	 * 设备名称.
+	 * 网关序列号.
 	 */
-	private String name;
-
-	/**
-	 * 设备状态 0在线 1离线.
-	 */
-	private Integer status;
-
-	/**
-	 * 设备经度.
-	 */
-	private Double longitude;
-
-	/**
-	 * 设备纬度.
-	 */
-	private Double latitude;
-
-	/**
-	 * 设备图片URL.
-	 */
-	private String imgUrl;
-
-	/**
-	 * 设备地址.
-	 */
-	private String address;
-
-	/**
-	 * 设备备注.
-	 */
-	private String remark;
-
-	/**
-	 * 产品ID.
-	 */
-	private Long productId;
+	private String gatewaySn;
 
 }

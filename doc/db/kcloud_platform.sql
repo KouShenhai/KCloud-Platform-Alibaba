@@ -470,6 +470,11 @@ INSERT INTO "public"."sys_menu" VALUES (137, 1, 1, '2026-10-02 10:52:58.626661',
 INSERT INTO "public"."sys_menu" VALUES (138, 1, 1, '2026-11-12 12:38:10.58567', '2026-11-12 12:38:10.700165', 0, 0, 1, 1, 132, 'iot:gateway:preview', 1, '预览网关', NULL, NULL, 6, 0, 0, NULL);
 INSERT INTO "public"."sys_menu" VALUES (139, 1, 1, '2026-11-15 21:10:04.255424', '2026-11-15 21:10:04.363278', 0, 0, 1, 1, 132, 'iot:gateway:reboot-gateway-command', 1, '下发重启网关指令', NULL, NULL, 7, 0, 0, NULL);
 INSERT INTO "public"."sys_menu" VALUES (140, 1, 1, '2026-11-16 23:30:20.054262', '2026-11-16 23:30:20.148255', 0, 0, 1, 1, 132, 'iot:gateway:page-command', 1, '分页查询网关指令列表', NULL, NULL, 8, 0, 0, NULL);
+INSERT INTO "public"."sys_menu" VALUES (141, 1, 1, '2026-11-30 14:20:00', '2026-11-30 14:20:00', 0, 0, 1, 1, 13, 'iot:device:preview', 1, '预览设备', NULL, NULL, 8, 0, 0, NULL);
+INSERT INTO "public"."sys_menu" VALUES (142, 1, 1, '2026-11-30 14:20:00', '2026-11-30 14:20:00', 0, 0, 1, 1, 13, 'iot:device:page-property-history', 1, '分页查询设备历史属性', NULL, NULL, 9, 0, 0, NULL);
+INSERT INTO "public"."sys_menu" VALUES (143, 1, 1, '2026-11-30 14:20:00', '2026-11-30 14:20:00', 0, 0, 1, 1, 13, 'iot:device:read-device-properties-command', 1, '下发读取设备属性指令', NULL, NULL, 10, 0, 0, NULL);
+INSERT INTO "public"."sys_menu" VALUES (144, 1, 1, '2026-11-30 14:20:00', '2026-11-30 14:20:00', 0, 0, 1, 1, 13, 'iot:device:write-device-properties-command', 1, '下发写入设备属性指令', NULL, NULL, 11, 0, 0, NULL);
+INSERT INTO "public"."sys_menu" VALUES (145, 1, 1, '2026-11-30 14:20:00', '2026-11-30 14:20:00', 0, 0, 1, 1, 13, 'iot:device:page-command', 1, '分页查询设备指令列表', NULL, NULL, 12, 0, 0, NULL);
 
 -- ----------------------------
 -- -------------菜单套餐------------
