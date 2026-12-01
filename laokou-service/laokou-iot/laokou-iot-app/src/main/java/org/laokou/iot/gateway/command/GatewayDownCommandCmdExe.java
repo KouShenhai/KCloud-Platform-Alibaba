@@ -95,7 +95,7 @@ public class GatewayDownCommandCmdExe {
 						springMqttClientProperties));
 			// 校验类型
 			gatewayCommandA.checkCommand();
-			if (isOffline(gatewayCommandA)) {
+			if (isGatewayOffline(gatewayCommandA)) {
 				return CompletableFuture.completedFuture(new GatewayCommandReplyCO(null, "网关已离线"))
 					.whenCompleteAsync((_, _) -> createGatewayCommand(new UpCommandReplyGatewayMessage(),
 							gatewayCommandA, "网关已离线"));
@@ -144,18 +144,13 @@ public class GatewayDownCommandCmdExe {
 
 	private void createGatewayCommand(UpCommandReplyGatewayMessage reply, GatewayCommandA gatewayCommandA,
 			String message) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			gatewayCommandA.getReplyInfo(reply.getPayload(), reply.getMessage(), reply.getTimestamp(), message);
-			transactionalUtils.executeInTransaction(() -> gatewayDomainService.createGatewayCommand(gatewayCommandA));
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		gatewayCommandA.getReplyInfo(reply.getPayload(), reply.getMessage(), reply.getTimestamp(), message);
+		transactionalUtils.executeInTransaction(DSConstants.IOT,
+				() -> gatewayDomainService.createGatewayCommand(gatewayCommandA), "创建网关指令");
 	}
 
 	@SuppressWarnings({ "rawtypes" })
-	private boolean isOffline(GatewayCommandA gatewayCommandA) {
+	private boolean isGatewayOffline(GatewayCommandA gatewayCommandA) {
 		String gatewayPropertiesKey = RedisKeyUtils.getGatewayPropertiesKey(UserUtils.getTenantCode(),
 				gatewayCommandA.getGatewayCommandE().getGatewaySn());
 		DefaultRedisScript<List> script = new DefaultRedisScript<>(
