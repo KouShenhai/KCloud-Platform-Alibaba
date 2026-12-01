@@ -42,8 +42,8 @@ public class ClusterSaveCmdExe {
 	@CommandLog
 	public void executeVoid(ClusterSaveCmd cmd) {
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> clusterDomainService.createCluster(ClusterConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(
+				() -> clusterDomainService.createCluster(ClusterConvertor.toEntity(cmd.getCo())), "保存集群");
 	}
 
 }

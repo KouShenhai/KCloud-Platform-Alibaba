@@ -42,8 +42,8 @@ public class ClusterModifyCmdExe {
 	@CommandLog
 	public void executeVoid(ClusterModifyCmd cmd) {
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> clusterDomainService.updateCluster(ClusterConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(
+				() -> clusterDomainService.updateCluster(ClusterConvertor.toEntity(cmd.getCo())), "修改集群");
 	}
 
 }

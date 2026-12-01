@@ -17,9 +17,9 @@
 
 package org.laokou.iot.session.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.pulsar.spring.core.PulsarTemplate;
 import org.laokou.common.context.util.UserUtils;
 import org.laokou.common.fory.config.ForyFactory;
 import org.laokou.common.fory.constant.ForyConstants;
@@ -35,7 +35,6 @@ import org.laokou.iot.session.model.SessionA;
 import org.laokou.iot.session.model.enums.MqTopic;
 import org.laokou.iot.session.model.enums.OperateType;
 import org.laokou.iot.session.model.enums.State;
-import org.apache.pulsar.spring.core.PulsarTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -59,24 +58,15 @@ public class SessionCloseCmdExe {
 	}
 
 	public void executeVoid(SessionCloseCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			SessionA sessionA = SessionDomainFactory.createSessionA()
-				.create(SessionConvertor.toEntity(cmd.getId(), State.CLOSE), OperateType.CLOSE);
-			// 校验参数
-			sessionA.checkSessionParam();
-			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA));
-		}
-		catch (Exception ex) {
-			log.error("更新会话状态失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.poll();
-			pulsarTemplate.sendAsync(
-					PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.CLOSE_SESSION_MESSAGE_TOPIC),
-					ForyFactory.INSTANCE.serialize(new CloseSessionEvent(cmd.getId())));
-		}
+		SessionA sessionA = SessionDomainFactory.createSessionA()
+			.create(SessionConvertor.toEntity(cmd.getId(), State.CLOSE), OperateType.CLOSE);
+		// 校验参数
+		sessionA.checkSessionParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT,
+				() -> sessionDomainService.updateSessionState(sessionA), "修改会话状态");
+		pulsarTemplate.sendAsync(
+				PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.CLOSE_SESSION_MESSAGE_TOPIC),
+				ForyFactory.INSTANCE.serialize(new CloseSessionEvent(cmd.getId())));
 	}
 
 }

@@ -28,7 +28,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestConstructor;
-import org.springframework.transaction.TransactionDefinition;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -62,84 +61,16 @@ class TransactionalUtilsTest {
 	@Test
 	void test_withoutResult() {
 		Assertions.assertThatNoException()
-			.isThrownBy(() -> transactionalUtils.executeInTransaction(() -> testUserMapper.insert(getTestUserDO())));
-		Assertions
-			.assertThat(testUserMapper.selectCount(
-					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
-			.isEqualTo(1);
-		Assertions.assertThatNoException()
-			.isThrownBy(() -> transactionalUtils.executeInTransaction(() -> testUserMapper.deleteTestUser(List.of(9L)),
-					TransactionDefinition.ISOLATION_READ_COMMITTED, false));
-		Assertions
-			.assertThat(testUserMapper.selectCount(
-					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
-			.isZero();
-		Assertions.assertThatNoException()
-			.isThrownBy(() -> transactionalUtils.executeInNewTransaction(() -> testUserMapper.insert(getTestUserDO())));
-		Assertions
-			.assertThat(testUserMapper.selectCount(
-					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
-			.isEqualTo(1);
-		Assertions.assertThatNoException()
-			.isThrownBy(
-					() -> transactionalUtils.executeInNewTransaction(() -> testUserMapper.deleteTestUser(List.of(9L)),
-							TransactionDefinition.ISOLATION_READ_COMMITTED, false));
-		Assertions
-			.assertThat(testUserMapper.selectCount(
-					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
-			.isZero();
-		Assertions.assertThatNoException()
 			.isThrownBy(() -> transactionalUtils.executeInTransaction(() -> testUserMapper.insert(getTestUserDO()),
-					TransactionDefinition.PROPAGATION_REQUIRED, TransactionDefinition.ISOLATION_READ_COMMITTED, false));
+					"保存测试用户"));
 		Assertions
 			.assertThat(testUserMapper.selectCount(
 					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
 			.isEqualTo(1);
-		Assertions.assertThatNoException()
-			.isThrownBy(() -> transactionalUtils.executeInTransaction(() -> testUserMapper.deleteTestUser(List.of(9L)),
-					TransactionDefinition.PROPAGATION_REQUIRES_NEW, TransactionDefinition.ISOLATION_READ_COMMITTED,
-					false));
+		transactionalUtils.executeInTransaction("", () -> testUserMapper.deleteTestUser(List.of(9L)), "删除测试用户");
 		Assertions
 			.assertThat(testUserMapper.selectCount(
 					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
-			.isZero();
-	}
-
-	@Test
-	void test_result() {
-		int count = transactionalUtils.executeResultInNewTransaction(() -> testUserMapper.insert(getTestUserDO2()));
-		Assertions.assertThat(count > 0).isTrue();
-		Assertions.assertThat(testUserMapper.selectCount(
-				Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 10L)))
-			.isEqualTo(1);
-		count = transactionalUtils.executeResultInTransaction(() -> testUserMapper.deleteTestUser(List.of(10L)));
-		Assertions.assertThat(count > 0).isTrue();
-		Assertions.assertThat(testUserMapper.selectCount(
-				Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 10L)))
-			.isZero();
-		count = transactionalUtils.executeResultInNewTransaction(() -> testUserMapper.insert(getTestUserDO2()),
-				TransactionDefinition.ISOLATION_READ_COMMITTED, false);
-		Assertions.assertThat(count > 0).isTrue();
-		Assertions.assertThat(testUserMapper.selectCount(
-				Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 10L)))
-			.isEqualTo(1);
-		count = transactionalUtils.executeResultInTransaction(() -> testUserMapper.deleteTestUser(List.of(10L)),
-				TransactionDefinition.ISOLATION_READ_COMMITTED, false);
-		Assertions.assertThat(count > 0).isTrue();
-		Assertions.assertThat(testUserMapper.selectCount(
-				Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 10L)))
-			.isZero();
-		count = transactionalUtils.executeResultInTransaction(() -> testUserMapper.insert(getTestUserDO2()),
-				TransactionDefinition.PROPAGATION_REQUIRES_NEW, TransactionDefinition.ISOLATION_READ_COMMITTED, false);
-		Assertions.assertThat(count > 0).isTrue();
-		Assertions.assertThat(testUserMapper.selectCount(
-				Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 10L)))
-			.isEqualTo(1);
-		count = transactionalUtils.executeResultInTransaction(() -> testUserMapper.deleteTestUser(List.of(10L)),
-				TransactionDefinition.PROPAGATION_REQUIRED, TransactionDefinition.ISOLATION_READ_COMMITTED, false);
-		Assertions.assertThat(count > 0).isTrue();
-		Assertions.assertThat(testUserMapper.selectCount(
-				Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 10L)))
 			.isZero();
 	}
 
@@ -155,21 +86,6 @@ class TransactionalUtilsTest {
 		testUserDO.setDeptId(1L);
 		testUserDO.setDelFlag(0);
 		testUserDO.setId(9L);
-		return testUserDO;
-	}
-
-	private MybatisUtilsTest.TestUserDO getTestUserDO2() {
-		MybatisUtilsTest.TestUserDO testUserDO = new MybatisUtilsTest.TestUserDO();
-		testUserDO.setName("王二");
-		testUserDO.setCreator(1L);
-		testUserDO.setEditor(1L);
-		testUserDO.setCreateTime(InstantUtils.now());
-		testUserDO.setUpdateTime(InstantUtils.now());
-		testUserDO.setVersion(0);
-		testUserDO.setTenantId(1L);
-		testUserDO.setDeptId(1L);
-		testUserDO.setDelFlag(0);
-		testUserDO.setId(10L);
 		return testUserDO;
 	}
 

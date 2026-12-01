@@ -46,7 +46,7 @@ public class RoleModifyAuthorityCmdExe {
 		RoleA roleA = RoleDomainFactory.createRoleA()
 			.create(RoleConvertor.toEntity(cmd.getCo()), OperateType.MODIFY_AUTHORITY);
 		roleA.checkRoleParam();
-		transactionalUtils.executeInTransaction(() -> roleDomainService.updateAuthorityRole(roleA));
+		transactionalUtils.executeInTransaction(() -> roleDomainService.updateAuthorityRole(roleA), "修改角色权限");
 	}
 
 }

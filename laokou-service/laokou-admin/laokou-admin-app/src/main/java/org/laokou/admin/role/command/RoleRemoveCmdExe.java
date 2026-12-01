@@ -39,7 +39,7 @@ public class RoleRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(RoleRemoveCmd cmd) throws InterruptedException {
-		transactionalUtils.executeInTransaction(() -> roleDomainService.deleteRole(cmd.getIds()));
+		transactionalUtils.executeInTransaction(() -> roleDomainService.deleteRole(cmd.getIds()), "删除角色");
 	}
 
 }
