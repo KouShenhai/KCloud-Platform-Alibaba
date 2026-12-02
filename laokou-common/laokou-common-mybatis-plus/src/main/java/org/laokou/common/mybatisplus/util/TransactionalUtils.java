@@ -38,11 +38,11 @@ public class TransactionalUtils {
 	private final TransactionTemplate transactionTemplate;
 
 	// @formatter:off
-	public void executeInTransaction(DatabaseExecutorVoid executor, String name) {
+	public void executeInTransaction(ExecutorVoid executor, String name) {
 		transactionTemplate.executeWithoutResult(action(executor, name));
 	}
 
-	public void executeInTransaction(String dsName, DatabaseExecutorVoid executor, String name) {
+	public void executeInTransaction(String dsName, ExecutorVoid executor, String name) {
 		try{
 			DynamicDataSourceContextHolder.push(dsName);
 			transactionTemplate.executeWithoutResult(action(executor, name));
@@ -51,7 +51,7 @@ public class TransactionalUtils {
 		}
 	}
 
-	private Consumer<TransactionStatus> action(DatabaseExecutorVoid executor, String name) {
+	private Consumer<TransactionStatus> action(ExecutorVoid executor, String name) {
 		return status -> {
 			try {
 				executor.execute();
@@ -68,7 +68,7 @@ public class TransactionalUtils {
 	}
 
 	@FunctionalInterface
-	public interface DatabaseExecutorVoid {
+	public interface ExecutorVoid {
 
 		void execute() throws Exception;
 
