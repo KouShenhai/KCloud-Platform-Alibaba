@@ -23,9 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.i18n.common.exception.GlobalException;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
-import java.util.function.Consumer;
 
 /**
  * @author laokou
@@ -39,20 +37,20 @@ public class TransactionalUtils {
 
 	// @formatter:off
 	public void executeInTransaction(ExecutorVoid executor, String name) {
-		transactionTemplate.executeWithoutResult(action(executor, name));
+		executeTransaction(executor, name);
 	}
 
 	public void executeInTransaction(String dsName, ExecutorVoid executor, String name) {
 		try{
 			DynamicDataSourceContextHolder.push(dsName);
-			transactionTemplate.executeWithoutResult(action(executor, name));
+			executeTransaction(executor, name);
 		} finally {
 			DynamicDataSourceContextHolder.clear();
 		}
 	}
 
-	private Consumer<TransactionStatus> action(ExecutorVoid executor, String name) {
-		return status -> {
+	private void executeTransaction(ExecutorVoid executor, String name) {
+		transactionTemplate.executeWithoutResult(status -> {
 			try {
 				executor.execute();
 			} catch (GlobalException gex) {
@@ -64,7 +62,7 @@ public class TransactionalUtils {
 				log.error("{}失败，错误信息：{}", name, ex.getMessage(), ex);
 				throw new BizException("B_DS_OperateFailed", ex.getMessage(), ex);
 			}
-		};
+		});
 	}
 
 	@FunctionalInterface
