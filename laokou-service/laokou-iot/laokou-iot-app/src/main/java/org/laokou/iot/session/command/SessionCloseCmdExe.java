@@ -17,6 +17,7 @@
 
 package org.laokou.iot.session.command;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pulsar.spring.core.PulsarTemplate;
@@ -58,15 +59,19 @@ public class SessionCloseCmdExe {
 	}
 
 	public void executeVoid(SessionCloseCmd cmd) {
-		SessionA sessionA = SessionDomainFactory.createSessionA()
-			.create(SessionConvertor.toEntity(cmd.getId(), State.CLOSE), OperateType.CLOSE);
-		// 校验参数
-		sessionA.checkSessionParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT,
-				() -> sessionDomainService.updateSessionState(sessionA), "修改会话状态");
-		pulsarTemplate.sendAsync(
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			SessionA sessionA = SessionDomainFactory.createSessionA()
+				.create(SessionConvertor.toEntity(cmd.getId(), State.CLOSE), OperateType.CLOSE);
+			// 校验参数
+			sessionA.checkSessionParam();
+			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA), "修改会话状态【关闭】");
+			pulsarTemplate.sendAsync(
 				PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.CLOSE_SESSION_MESSAGE_TOPIC),
 				ForyFactory.INSTANCE.serialize(new CloseSessionEvent(cmd.getId())));
+		} finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }
