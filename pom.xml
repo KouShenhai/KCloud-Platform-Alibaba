@@ -189,7 +189,7 @@
     <!-- httpclient5版本 -->
     <httpclient5.version>5.6.5</httpclient5.version>
     <!-- httpcore5版本 -->
-    <httpcore5.version>5.4.4</httpcore5.version>
+    <httpcore5.version>5.5</httpcore5.version>
     <!-- hibernate-validator版本 -->
     <hibernate-validator.version>9.1.6.Final</hibernate-validator.version>
     <!-- ip2region版本 -->
