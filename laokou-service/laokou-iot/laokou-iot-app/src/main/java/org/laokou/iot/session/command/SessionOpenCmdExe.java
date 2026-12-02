@@ -65,11 +65,13 @@ public class SessionOpenCmdExe {
 				.create(SessionConvertor.toEntity(cmd.getId(), State.OPEN), OperateType.OPEN);
 			// 校验参数
 			sessionA.checkSessionParam();
-			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA), "更新会话状态【开启】");
+			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA),
+					"更新会话状态【开启】");
 			pulsarTemplate.sendAsync(
-				PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.OPEN_SESSION_MESSAGE_TOPIC),
-				ForyFactory.INSTANCE.serialize(new OpenSessionEvent(cmd.getId())));
-		} finally {
+					PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.OPEN_SESSION_MESSAGE_TOPIC),
+					ForyFactory.INSTANCE.serialize(new OpenSessionEvent(cmd.getId())));
+		}
+		finally {
 			DynamicDataSourceContextHolder.clear();
 		}
 	}

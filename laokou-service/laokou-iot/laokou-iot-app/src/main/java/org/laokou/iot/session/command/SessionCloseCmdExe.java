@@ -65,11 +65,13 @@ public class SessionCloseCmdExe {
 				.create(SessionConvertor.toEntity(cmd.getId(), State.CLOSE), OperateType.CLOSE);
 			// 校验参数
 			sessionA.checkSessionParam();
-			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA), "修改会话状态【关闭】");
+			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA),
+					"修改会话状态【关闭】");
 			pulsarTemplate.sendAsync(
-				PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.CLOSE_SESSION_MESSAGE_TOPIC),
-				ForyFactory.INSTANCE.serialize(new CloseSessionEvent(cmd.getId())));
-		} finally {
+					PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.CLOSE_SESSION_MESSAGE_TOPIC),
+					ForyFactory.INSTANCE.serialize(new CloseSessionEvent(cmd.getId())));
+		}
+		finally {
 			DynamicDataSourceContextHolder.clear();
 		}
 	}
