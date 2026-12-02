@@ -233,7 +233,7 @@
     <!-- minio版本 -->
     <minio.version>9.0.4</minio.version>
     <!-- swagger-annotations-jakarta版本 -->
-    <swagger-annotations-jakarta.version>2.2.55</swagger-annotations-jakarta.version>
+    <swagger-annotations-jakarta.version>2.2.56</swagger-annotations-jakarta.version>
     <!-- jsqlparser版本 -->
     <jsqlparser.version>5.4</jsqlparser.version>
     <!-- commons-io版本 -->
