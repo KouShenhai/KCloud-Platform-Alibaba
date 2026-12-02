@@ -6,7 +6,7 @@ require (
 	github.com/DeRuina/timberjack v1.4.10
 	github.com/cloudwego/hertz v0.10.6
 	github.com/extism/go-sdk v1.7.1
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
 	github.com/rabbitmq/amqp091-go v1.17.0
 	go.uber.org/zap v1.28.0
