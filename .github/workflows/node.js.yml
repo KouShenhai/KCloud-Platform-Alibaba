@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
       - name: Use Node.js 24.x
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org/
@@ -30,7 +30,7 @@ jobs:
         run: pnpm build
         working-directory: ./ui
       - name: Use Node.js 24.x
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.x
       - name: Install pnpm
@@ -52,7 +52,7 @@ jobs:
           # 推送镜像到镜像仓库
           docker push registry.cn-shenzhen.aliyuncs.com/koushenhai/ui:4.0.0
       - name: Use Node.js 24.x
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.x
       - name: Cache Clean Doc
