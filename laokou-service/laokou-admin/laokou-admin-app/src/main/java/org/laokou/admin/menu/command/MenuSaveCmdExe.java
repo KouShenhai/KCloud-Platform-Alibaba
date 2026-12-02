@@ -45,7 +45,7 @@ public class MenuSaveCmdExe {
 		MenuA menuA = MenuDomainFactory.createMenuA().create(MenuConvertor.toEntity(cmd.getCo()));
 		// 校验参数
 		menuA.checkMenuParam();
-		transactionalUtils.executeInTransaction(() -> menuDomainService.createMenu(menuA));
+		transactionalUtils.executeInTransaction(() -> menuDomainService.createMenu(menuA), "创建菜单");
 	}
 
 }

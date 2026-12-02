@@ -45,7 +45,7 @@ public class RoleModifyCmdExe {
 	public void executeVoid(RoleModifyCmd cmd) {
 		RoleA roleA = RoleDomainFactory.createRoleA().create(RoleConvertor.toEntity(cmd.getCo()), OperateType.MODIFY);
 		roleA.checkRoleParam();
-		transactionalUtils.executeInTransaction(() -> roleDomainService.updateRole(roleA), "修改角色");
+		transactionalUtils.executeInTransaction(() -> roleDomainService.updateRole(roleA), "更新角色");
 	}
 
 }

@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.laokou.admin.log.notice.dto.NoticeLogModifyCmd;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.springframework.stereotype.Component;
 import org.laokou.admin.log.notice.convertor.NoticeLogConvertor;
 import org.laokou.admin.log.notice.ability.NoticeLogDomainService;
@@ -41,8 +42,8 @@ public class NoticeLogModifyCmdExe {
 	@CommandLog
 	public void executeVoid(NoticeLogModifyCmd cmd) {
 		// 校验参数
-		transactionalUtils.executeInTransaction(
-				() -> noticeLogDomainService.updateNoticeLog(NoticeLogConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> noticeLogDomainService.updateNoticeLog(NoticeLogConvertor.toEntity(cmd.getCo())), "更新通知日志");
 	}
 
 }

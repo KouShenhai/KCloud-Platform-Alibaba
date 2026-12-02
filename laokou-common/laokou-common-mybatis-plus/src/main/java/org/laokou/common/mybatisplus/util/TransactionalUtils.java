@@ -62,7 +62,7 @@ public class TransactionalUtils {
 			catch (Exception ex) {
 				status.setRollbackOnly();
 				log.error("{}失败，错误信息：{}", name, ex.getMessage(), ex);
-				throw new BizException("B_DS_OperateError", ex.getMessage(), ex);
+				throw new BizException("B_DS_OperateFailed", ex.getMessage(), ex);
 			}
 		};
 	}

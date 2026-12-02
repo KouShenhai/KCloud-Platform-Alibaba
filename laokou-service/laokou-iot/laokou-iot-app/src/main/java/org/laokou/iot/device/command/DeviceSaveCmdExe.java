@@ -17,7 +17,6 @@
 
 package org.laokou.iot.device.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -47,20 +46,11 @@ public class DeviceSaveCmdExe {
 
 	@CommandLog
 	public void executeVoid(DeviceSaveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			DeviceA deviceA = DeviceDomainFactory.createDeviceA().create(DeviceConvertor.toEntity(cmd.getCo()));
-			// 校验参数
-			deviceA.checkDeviceParam();
-			transactionalUtils.executeInTransaction(() -> deviceDomainService.createDevice(deviceA));
-		}
-		catch (Exception ex) {
-			log.error("保存设备失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		DeviceA deviceA = DeviceDomainFactory.createDeviceA().create(DeviceConvertor.toEntity(cmd.getCo()));
+		// 校验参数
+		deviceA.checkDeviceParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> deviceDomainService.createDevice(deviceA),
+				"创建设备");
 	}
 
 }

@@ -67,7 +67,7 @@ class TransactionalUtilsTest {
 			.assertThat(testUserMapper.selectCount(
 					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))
 			.isEqualTo(1);
-		transactionalUtils.executeInTransaction("", () -> testUserMapper.deleteTestUser(List.of(9L)), "删除测试用户");
+		transactionalUtils.executeInTransaction("master", () -> testUserMapper.deleteTestUser(List.of(9L)), "删除测试用户");
 		Assertions
 			.assertThat(testUserMapper.selectCount(
 					Wrappers.lambdaQuery(MybatisUtilsTest.TestUserDO.class).eq(MybatisUtilsTest.TestUserDO::getId, 9L)))

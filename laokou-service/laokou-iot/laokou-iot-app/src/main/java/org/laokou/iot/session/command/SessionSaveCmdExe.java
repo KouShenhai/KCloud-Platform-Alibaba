@@ -17,7 +17,6 @@
 
 package org.laokou.iot.session.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -47,21 +46,13 @@ public class SessionSaveCmdExe {
 
 	@CommandLog
 	public void executeVoid(SessionSaveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			SessionA sessionA = SessionDomainFactory.createSessionA()
-				.create(SessionConvertor.toEntity(cmd.getCo()), OperateType.SAVE);
-			// 校验参数
-			sessionA.checkSessionParam();
-			transactionalUtils.executeInTransaction(() -> sessionDomainService.createSession(sessionA));
-		}
-		catch (Exception ex) {
-			log.error("保存会话失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		SessionA sessionA = SessionDomainFactory.createSessionA()
+			.create(SessionConvertor.toEntity(cmd.getCo()), OperateType.SAVE);
+		// 校验参数
+		sessionA.checkSessionParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sessionDomainService.createSession(sessionA),
+				"创建会话");
+
 	}
 
 }

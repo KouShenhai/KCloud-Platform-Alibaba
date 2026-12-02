@@ -45,7 +45,7 @@ public class DictSaveCmdExe {
 		DictA dictA = DictDomainFactory.createDictA().create(DictConvertor.toEntity(cmd.getCo()));
 		// 校验参数
 		dictA.checkDictParam();
-		transactionalUtils.executeInTransaction(() -> dictDomainService.createDict(dictA));
+		transactionalUtils.executeInTransaction(() -> dictDomainService.createDict(dictA), "创建字典");
 	}
 
 }

@@ -45,7 +45,7 @@ public class DictModifyCmdExe {
 		DictA dictA = DictDomainFactory.createDictA().create(DictConvertor.toEntity(cmd.getCo()));
 		// 校验参数
 		dictA.checkDictParam();
-		transactionalUtils.executeInTransaction(() -> dictDomainService.updateDict(dictA));
+		transactionalUtils.executeInTransaction(() -> dictDomainService.updateDict(dictA), "更新字典");
 	}
 
 }

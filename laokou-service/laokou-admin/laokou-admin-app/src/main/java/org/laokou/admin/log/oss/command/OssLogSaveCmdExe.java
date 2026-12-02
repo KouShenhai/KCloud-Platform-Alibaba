@@ -23,6 +23,7 @@ import org.laokou.admin.log.oss.convertor.OssLogConvertor;
 import org.laokou.admin.log.oss.dto.OssLogSaveCmd;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.springframework.stereotype.Component;
 
 /**
@@ -41,8 +42,8 @@ public class OssLogSaveCmdExe {
 	@CommandLog
 	public void executeVoid(OssLogSaveCmd cmd) {
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> ossLogDomainService.createOssLog(OssLogConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> ossLogDomainService.createOssLog(OssLogConvertor.toEntity(cmd.getCo())), "创建OSS日志");
 	}
 
 }

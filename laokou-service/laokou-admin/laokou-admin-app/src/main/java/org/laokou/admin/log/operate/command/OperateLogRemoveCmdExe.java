@@ -22,6 +22,7 @@ import org.laokou.admin.log.operate.ability.OperateLogDomainService;
 import org.laokou.admin.log.operate.dto.OperateLogRemoveCmd;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.springframework.stereotype.Component;
 
 /**
@@ -39,8 +40,8 @@ public class OperateLogRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(OperateLogRemoveCmd cmd) {
-		// 校验参数
-		transactionalUtils.executeInTransaction(() -> operateLogDomainService.deleteOperateLog(cmd.getIds()));
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> operateLogDomainService.deleteOperateLog(cmd.getIds()), "删除操作日志");
 	}
 
 }

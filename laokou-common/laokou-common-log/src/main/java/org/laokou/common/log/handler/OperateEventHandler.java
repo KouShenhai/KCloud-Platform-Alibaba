@@ -51,7 +51,7 @@ public class OperateEventHandler {
 			for (ConsumerRecord<String, Object> record : messages) {
 				if (record.value() instanceof OperateEvent operateEvent) {
 					transactionalUtils.executeInTransaction(
-							() -> operateLogMapper.insert(OperateLogConvertor.toDataObject(operateEvent)));
+							() -> operateLogMapper.insert(OperateLogConvertor.toDataObject(operateEvent)), "创建操作日志");
 				}
 			}
 		}

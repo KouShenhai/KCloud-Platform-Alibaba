@@ -40,7 +40,7 @@ public class OssRemoveCmdExe {
 	@CommandLog
 	public void executeVoid(OssRemoveCmd cmd) {
 		// 校验参数
-		transactionalUtils.executeInTransaction(() -> ossDomainService.deleteOss(cmd.getIds()));
+		transactionalUtils.executeInTransaction(() -> ossDomainService.deleteOss(cmd.getIds()), "删除OSS日志");
 	}
 
 }

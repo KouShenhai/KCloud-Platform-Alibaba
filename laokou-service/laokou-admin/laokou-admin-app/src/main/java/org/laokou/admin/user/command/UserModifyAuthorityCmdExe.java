@@ -45,7 +45,7 @@ public class UserModifyAuthorityCmdExe {
 			.create(UserConvertor.toEntity(cmd.getCo()), OperateType.MODIFY_AUTHORITY);
 		// 校验用户参数
 		userA.checkUserParam();
-		transactionalUtils.executeInTransaction(() -> userDomainService.updateAuthorityUser(userA));
+		transactionalUtils.executeInTransaction(() -> userDomainService.updateAuthorityUser(userA), "更新用户权限");
 	}
 
 }
