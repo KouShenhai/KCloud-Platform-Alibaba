@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*
+ * Copyright (c) 2022-2026 KCloud-Platform-IoT Author or Authors. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.laokou.iot.device.gatewayimpl.database.DevicePropertyMapper">
+
+	<sql id="selectConditions">
+		where del_flag = 0
+		<if test="pageQuery.deviceId != null and (pageQuery.deviceSn == null or pageQuery.deviceSn == '')">
+			and device_id = #{pageQuery.deviceId}
+		</if>
+		<if test="pageQuery.deviceSn != null and pageQuery.deviceSn != ''">
+			and device_sn = #{pageQuery.deviceSn}
+		</if>
+		<if test="pageQuery.gatewaySn != null and pageQuery.gatewaySn != ''">
+			and gateway_sn = #{pageQuery.gatewaySn}
+		</if>
+		<if test="pageQuery.params.startTime != null and pageQuery.params.startTime != ''">
+			and report_time <![CDATA[ >= ]]> #{pageQuery.params.startTime}
+		</if>
+		<if test="pageQuery.params.endTime != null and pageQuery.params.endTime != ''">
+			and report_time <![CDATA[ <= ]]> #{pageQuery.params.endTime}
+		</if>
+	</sql>
+
+	<select id="selectObjectPage"
+			resultType="org.laokou.iot.device.gatewayimpl.database.dataobject.DevicePropertyDO">
+		select id,
+		       device_id,
+		       device_sn,
+		       device_name,
+		       gateway_sn,
+		       properties,
+		       report_time,
+		       create_time
+		from iot_device_property
+		<include refid="selectConditions"/>
+		order by report_time desc, id desc
+		limit #{pageQuery.pageSize} offset #{pageQuery.pageIndex}
+	</select>
+
+	<select id="selectObjectCount" resultType="long">
+		select count(1)
+		from iot_device_property
+		<include refid="selectConditions"/>
+	</select>
+
+</mapper>

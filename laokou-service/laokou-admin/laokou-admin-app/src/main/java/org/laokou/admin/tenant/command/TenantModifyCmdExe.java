@@ -41,8 +41,8 @@ public class TenantModifyCmdExe {
 	@CommandLog
 	public void executeVoid(TenantModifyCmd cmd) {
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> tenantDomainService.updateTenant(TenantConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(
+				() -> tenantDomainService.updateTenant(TenantConvertor.toEntity(cmd.getCo())), "更新租户");
 	}
 
 }

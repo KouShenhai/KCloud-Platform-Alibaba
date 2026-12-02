@@ -17,9 +17,11 @@
 
 package org.laokou.iot.device.gatewayimpl.database.dataobject;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import org.laokou.common.mybatisplus.mapper.BaseDO;
+import org.laokou.common.tenant.constant.DSConstants;
 
 /**
  *
@@ -28,7 +30,7 @@ import org.laokou.common.mybatisplus.mapper.BaseDO;
  * @author laokou
  */
 @Data
-@TableName("iot_device")
+@TableName(DSConstants.IoT.DEVICE_TABLE)
 public class DeviceDO extends BaseDO {
 
 	/**
@@ -44,6 +46,7 @@ public class DeviceDO extends BaseDO {
 	/**
 	 * 设备状态 0在线 1离线.
 	 */
+	@TableField("state")
 	private Integer status;
 
 	/**
@@ -75,5 +78,10 @@ public class DeviceDO extends BaseDO {
 	 * 产品ID.
 	 */
 	private Long productId;
+
+	/**
+	 * 网关ID.
+	 */
+	private Long gatewayId;
 
 }

@@ -39,7 +39,7 @@ public class DeptRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(DeptRemoveCmd cmd) {
-		transactionalUtils.executeInTransaction(() -> deptDomainService.deleteDept(cmd.getIds()));
+		transactionalUtils.executeInTransaction(() -> deptDomainService.deleteDept(cmd.getIds()), "删除部门");
 	}
 
 }

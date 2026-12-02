@@ -17,19 +17,23 @@
 
 package org.laokou.iot.product.command.query;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.laokou.common.i18n.dto.Result;
+import org.laokou.common.tenant.constant.DSConstants;
+import org.laokou.iot.product.convertor.ProductConvertor;
 import org.laokou.iot.product.dto.ProductGetQry;
 import org.laokou.iot.product.dto.clientobject.ProductCO;
 import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
-import org.laokou.common.i18n.dto.Result;
 import org.springframework.stereotype.Component;
-import org.laokou.iot.product.convertor.ProductConvertor;
 
 /**
  * 查看产品请求执行器.
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductGetQryExe {
@@ -37,7 +41,17 @@ public class ProductGetQryExe {
 	private final ProductMapper productMapper;
 
 	public Result<ProductCO> execute(ProductGetQry qry) {
-		return Result.ok(ProductConvertor.toClientObject(productMapper.selectById(qry.getId())));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			return Result.ok(ProductConvertor.toClientObject(productMapper.selectById(qry.getId())));
+		}
+		catch (Exception ex) {
+			log.error("查看产品详情失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

@@ -17,7 +17,6 @@
 
 package org.laokou.iot.thing.model.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -47,22 +46,12 @@ public class ThingModelModifyCmdExe {
 
 	@CommandLog
 	public void executeVoid(ThingModelModifyCmd cmd) throws Exception {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			ThingModelA thingModelA = ThingModelDomainFactory.createThingModelA()
-				.create(ThingModelConvertor.toEntity(cmd.getCo()));
-			// 校验参数
-			thingModelA.checkThingModelParam();
-			transactionalUtils.executeInTransaction(() -> thingModelDomainService.updateThingModel(thingModelA));
-		}
-		catch (Exception ex) {
-			log.error("修改物模型失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
-
+		ThingModelA thingModelA = ThingModelDomainFactory.createThingModelA()
+			.create(ThingModelConvertor.toEntity(cmd.getCo()));
+		// 校验参数
+		thingModelA.checkThingModelParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT,
+				() -> thingModelDomainService.updateThingModel(thingModelA), "更新物模型");
 	}
 
 }

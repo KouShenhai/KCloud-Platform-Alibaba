@@ -50,7 +50,7 @@ public class UserRemoveCmdExe {
 			.create(UserConvertor.toEntity(Arrays.asList(ids)), OperateType.REMOVE);
 		// 校验用户参数
 		userA.checkUserParam();
-		transactionalUtils.executeInTransaction(() -> userDomainService.deleteUser(ids));
+		transactionalUtils.executeInTransaction(() -> userDomainService.deleteUser(ids), "删除用户");
 	}
 
 }

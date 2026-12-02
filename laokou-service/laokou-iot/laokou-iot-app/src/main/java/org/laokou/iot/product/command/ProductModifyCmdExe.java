@@ -18,12 +18,16 @@
 package org.laokou.iot.product.command;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
-import org.laokou.iot.product.dto.ProductModifyCmd;
-import org.springframework.stereotype.Component;
-import org.laokou.iot.product.convertor.ProductConvertor;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.product.ability.ProductDomainService;
+import org.laokou.iot.product.convertor.ProductConvertor;
+import org.laokou.iot.product.dto.ProductModifyCmd;
+import org.laokou.iot.product.factory.ProductDomainFactory;
+import org.laokou.iot.product.model.ProductA;
+import org.springframework.stereotype.Component;
 
 /**
  *
@@ -31,6 +35,7 @@ import org.laokou.iot.product.ability.ProductDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductModifyCmdExe {
@@ -41,9 +46,11 @@ public class ProductModifyCmdExe {
 
 	@CommandLog
 	public void executeVoid(ProductModifyCmd cmd) {
+		ProductA productA = ProductDomainFactory.createProductA().create(ProductConvertor.toEntity(cmd.getCo()));
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> productDomainService.updateProduct(ProductConvertor.toEntity(cmd.getCo())));
+		productA.checkProductParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> productDomainService.updateProduct(productA),
+				"更新产品");
 	}
 
 }

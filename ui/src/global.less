@@ -122,3 +122,39 @@
 	background-color: #fff !important; /* Tooltip 背景色 */
 	color: #000 !important; /* Tooltip 文字颜色 */
 }
+
+/* 侧边栏收起后的弹出子菜单容器 */
+.ant-menu-submenu-popup {
+	background-color: transparent !important;
+	backdrop-filter: none !important;
+
+	> .ant-menu {
+		background-color: rgb(16 18 26) !important; /* 弹出菜单背景色 */
+	}
+
+	/* 弹出菜单项 hover 背景色 */
+	.ant-menu-item:not(.ant-menu-item-selected):hover,
+	.ant-menu-submenu-title:hover {
+		background-color: rgba(255, 255, 255, 0.08) !important;
+		color: #ffffff !important;
+	}
+
+	/* 弹出菜单项选中背景色 */
+	.ant-menu-item-selected {
+		background-color: rgba(255, 255, 255, 0.15) !important;
+		color: #ffffff !important;
+	}
+}
+
+/* 侧边栏收起后左侧图标栏本身的 hover / 选中背景（按需单独控制） */
+.ant-pro-sider-collapsed {
+	.ant-menu-item:hover,
+	.ant-menu-submenu-title:hover {
+		background-color: rgba(255, 255, 255, 0.08) !important;
+	}
+
+	.ant-menu-item-selected,
+	.ant-menu-submenu-selected > .ant-menu-submenu-title {
+		background-color: rgba(255, 255, 255, 0.15) !important;
+	}
+}

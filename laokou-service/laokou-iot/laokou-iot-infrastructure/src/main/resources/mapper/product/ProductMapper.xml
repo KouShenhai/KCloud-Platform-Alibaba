@@ -33,22 +33,30 @@
   </sql>
 
   <sql id="selectConditions">
-    where del_flag = 0
-    <if test="pageQuery.name != null and pageQuery.name != ''">
-      and "name" like #{pageQuery.name}
-    </if>
-    <if test="pageQuery.categoryId != null">
-      and category_id = #{pageQuery.categoryId}
-    </if>
-    <if test="pageQuery.deviceType != null">
-      and device_type = #{pageQuery.deviceType}
-    </if>
-    <if test="pageQuery.params.startTime != null and pageQuery.params.startTime != ''">
-      and create_time <![CDATA[ >= ]]> #{pageQuery.params.startTime}
-    </if>
-    <if test="pageQuery.params.endTime != null and pageQuery.params.endTime != ''">
-      and create_time <![CDATA[ <= ]]> #{pageQuery.params.endTime}
-    </if>
+    <where>
+      <if test="pageQuery.name != null and pageQuery.name != ''">
+        and "name" like #{pageQuery.name}
+      </if>
+      <if test="pageQuery.categoryId != null">
+        and category_id = #{pageQuery.categoryId}
+      </if>
+      <if test="pageQuery.deviceType != null">
+        and device_type = #{pageQuery.deviceType}
+      </if>
+      <if test="pageQuery.cpId != null">
+        and cp_id = #{pageQuery.cpId}
+      </if>
+      <if test="pageQuery.tpId != null">
+        and tp_id = #{pageQuery.tpId}
+      </if>
+      <if test="pageQuery.params.startTime != null and pageQuery.params.startTime != ''">
+        and create_time <![CDATA[ >= ]]> #{pageQuery.params.startTime}
+      </if>
+      <if test="pageQuery.params.endTime != null and pageQuery.params.endTime != ''">
+        and create_time <![CDATA[ <= ]]> #{pageQuery.params.endTime}
+      </if>
+      and del_flag = 0
+    </where>
   </sql>
 
   <sql id="selectObjectList">

@@ -18,13 +18,14 @@
 package org.laokou.iot.product.gatewayimpl;
 
 import lombok.RequiredArgsConstructor;
-import org.laokou.iot.product.model.ProductE;
-import org.springframework.stereotype.Component;
+import org.laokou.iot.product.convertor.ProductConvertor;
 import org.laokou.iot.product.gateway.ProductGateway;
 import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
-import java.util.Arrays;
-import org.laokou.iot.product.convertor.ProductConvertor;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
+import org.laokou.iot.product.model.ProductA;
+import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
 
 /**
  *
@@ -39,14 +40,14 @@ public class ProductGatewayImpl implements ProductGateway {
 	private final ProductMapper productMapper;
 
 	@Override
-	public void createProduct(ProductE productE) {
-		productMapper.insert(ProductConvertor.toDataObject(1L, productE, true));
+	public void createProduct(ProductA productA) {
+		productMapper.insert(ProductConvertor.toDataObject(productA));
 	}
 
 	@Override
-	public void updateProduct(ProductE productE) {
-		ProductDO productDO = ProductConvertor.toDataObject(null, productE, false);
-		productDO.setVersion(productMapper.selectVersion(productE.getId()));
+	public void updateProduct(ProductA productA) {
+		ProductDO productDO = ProductConvertor.toDataObject(productA);
+		productDO.setVersion(productMapper.selectVersion(productA.getId()));
 		productMapper.updateById(productDO);
 	}
 

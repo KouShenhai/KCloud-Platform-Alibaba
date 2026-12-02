@@ -17,7 +17,6 @@
 
 package org.laokou.iot.product.category.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -44,19 +43,8 @@ public class ProductCategoryRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(ProductCategoryRemoveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			// 校验参数
-			transactionalUtils
-				.executeInTransaction(() -> productCategoryDomainService.deleteProductCategory(cmd.getIds()));
-		}
-		catch (Exception ex) {
-			log.error("删除产品类别失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		transactionalUtils.executeInTransaction(DSConstants.IOT,
+				() -> productCategoryDomainService.deleteProductCategory(cmd.getIds()), "删除产品类别");
 	}
 
 }

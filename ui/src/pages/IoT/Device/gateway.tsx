@@ -144,13 +144,14 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
 		{
 			title: t('common.createTime'),
-			dataIndex: 'createTime',
+			key: 'createTimeRange',
+			dataIndex: 'createTimeRange',
 			valueType: 'dateRange',
 			hideInTable: true,
 			fieldProps: {

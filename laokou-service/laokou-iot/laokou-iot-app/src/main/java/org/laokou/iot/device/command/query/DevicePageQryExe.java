@@ -17,9 +17,12 @@
 
 package org.laokou.iot.device.command.query;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.i18n.dto.Page;
 import org.laokou.common.i18n.dto.Result;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.device.convertor.DeviceConvertor;
 import org.laokou.iot.device.dto.DevicePageQry;
 import org.laokou.iot.device.dto.clientobject.DeviceCO;
@@ -34,6 +37,7 @@ import java.util.List;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DevicePageQryExe {
@@ -41,9 +45,19 @@ public class DevicePageQryExe {
 	private final DeviceMapper deviceMapper;
 
 	public Result<Page<DeviceCO>> execute(DevicePageQry qry) {
-		List<DeviceDO> list = deviceMapper.selectObjectPage(qry);
-		long total = deviceMapper.selectObjectCount(qry);
-		return Result.ok(Page.create(list.stream().map(DeviceConvertor::toClientObject).toList(), total));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			List<DeviceDO> list = deviceMapper.selectObjectPage(qry);
+			long total = deviceMapper.selectObjectCount(qry);
+			return Result.ok(Page.create(DeviceConvertor.toClientObjects(list), total));
+		}
+		catch (Exception ex) {
+			log.error("分页查询设备失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

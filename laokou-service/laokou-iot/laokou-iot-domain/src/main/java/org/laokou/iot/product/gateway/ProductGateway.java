@@ -17,7 +17,7 @@
 
 package org.laokou.iot.product.gateway;
 
-import org.laokou.iot.product.model.ProductE;
+import org.laokou.iot.product.model.ProductA;
 
 /**
  *
@@ -30,12 +30,12 @@ public interface ProductGateway {
 	/**
 	 * 新增产品.
 	 */
-	void createProduct(ProductE productE);
+	void createProduct(ProductA productA);
 
 	/**
 	 * 修改产品.
 	 */
-	void updateProduct(ProductE productE);
+	void updateProduct(ProductA productA);
 
 	/**
 	 * 删除产品.

@@ -17,7 +17,6 @@
 
 package org.laokou.iot.source.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -46,20 +45,11 @@ public class SourceSaveCmdExe {
 
 	@CommandLog
 	public void executeVoid(SourceSaveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			SourceA sourceA = SourceDomainFactory.createSourceA().create(SourceConvertor.toEntity(cmd.getCo()));
-			// 校验参数
-			sourceA.checkSourceParam();
-			transactionalUtils.executeInTransaction(() -> sourceDomainService.createSource(sourceA));
-		}
-		catch (Exception ex) {
-			log.error("修改数据源失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		SourceA sourceA = SourceDomainFactory.createSourceA().create(SourceConvertor.toEntity(cmd.getCo()));
+		// 校验参数
+		sourceA.checkSourceParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sourceDomainService.createSource(sourceA),
+				"创建数据源");
 	}
 
 }

@@ -40,7 +40,7 @@ public class DictItemRemoveCmdExe {
 	@CommandLog
 	public void executeVoid(DictItemRemoveCmd cmd) {
 		// 校验参数
-		transactionalUtils.executeInTransaction(() -> dictItemDomainService.deleteDictItem(cmd.getIds()));
+		transactionalUtils.executeInTransaction(() -> dictItemDomainService.deleteDictItem(cmd.getIds()), "删除字典项");
 	}
 
 }

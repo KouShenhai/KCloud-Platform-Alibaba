@@ -17,19 +17,23 @@
 
 package org.laokou.iot.device.command.query;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.laokou.common.i18n.dto.Result;
+import org.laokou.common.tenant.constant.DSConstants;
+import org.laokou.iot.device.convertor.DeviceConvertor;
 import org.laokou.iot.device.dto.DeviceGetQry;
 import org.laokou.iot.device.dto.clientobject.DeviceCO;
 import org.laokou.iot.device.gatewayimpl.database.DeviceMapper;
-import org.laokou.common.i18n.dto.Result;
 import org.springframework.stereotype.Component;
-import org.laokou.iot.device.convertor.DeviceConvertor;
 
 /**
  * 查看设备请求执行器.
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DeviceGetQryExe {
@@ -37,7 +41,17 @@ public class DeviceGetQryExe {
 	private final DeviceMapper deviceMapper;
 
 	public Result<DeviceCO> execute(DeviceGetQry qry) {
-		return Result.ok(DeviceConvertor.toClientObject(deviceMapper.selectById(qry.getId())));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			return Result.ok(DeviceConvertor.toClientObject(deviceMapper.selectById(qry.getId())));
+		}
+		catch (Exception ex) {
+			log.error("查看设备详情失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

@@ -18,12 +18,16 @@
 package org.laokou.iot.device.command;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
-import org.laokou.iot.device.dto.DeviceModifyCmd;
-import org.springframework.stereotype.Component;
-import org.laokou.iot.device.convertor.DeviceConvertor;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.device.ability.DeviceDomainService;
+import org.laokou.iot.device.convertor.DeviceConvertor;
+import org.laokou.iot.device.dto.DeviceModifyCmd;
+import org.laokou.iot.device.factory.DeviceDomainFactory;
+import org.laokou.iot.device.model.DeviceA;
+import org.springframework.stereotype.Component;
 
 /**
  *
@@ -31,6 +35,7 @@ import org.laokou.iot.device.ability.DeviceDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DeviceModifyCmdExe {
@@ -41,8 +46,11 @@ public class DeviceModifyCmdExe {
 
 	@CommandLog
 	public void executeVoid(DeviceModifyCmd cmd) {
-		transactionalUtils
-			.executeInTransaction(() -> deviceDomainService.updateDevice(DeviceConvertor.toEntity(cmd.getCo())));
+		DeviceA deviceA = DeviceDomainFactory.createDeviceA().create(DeviceConvertor.toEntity(cmd.getCo()));
+		// 校验参数
+		deviceA.checkDeviceParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> deviceDomainService.updateDevice(deviceA),
+				"更新设备");
 	}
 
 }

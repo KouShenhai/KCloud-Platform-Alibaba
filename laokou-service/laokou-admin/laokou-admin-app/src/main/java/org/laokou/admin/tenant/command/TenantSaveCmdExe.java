@@ -41,8 +41,8 @@ public class TenantSaveCmdExe {
 	@CommandLog
 	public void executeVoid(TenantSaveCmd cmd) {
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> tenantDomainService.createTenant(TenantConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(
+				() -> tenantDomainService.createTenant(TenantConvertor.toEntity(cmd.getCo())), "创建租户");
 	}
 
 }

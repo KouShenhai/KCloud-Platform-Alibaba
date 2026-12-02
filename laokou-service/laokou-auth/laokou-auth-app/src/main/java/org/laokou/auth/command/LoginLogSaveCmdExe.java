@@ -17,7 +17,6 @@
 
 package org.laokou.auth.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import org.laokou.auth.convertor.LoginLogConvertor;
 import org.laokou.auth.dto.LoginLogSaveCmd;
@@ -42,14 +41,8 @@ public class LoginLogSaveCmdExe {
 	@Async("virtualThreadExecutor")
 	@CommandLog
 	public void executeVoid(LoginLogSaveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.DOMAIN);
-			transactionalUtils
-				.executeInTransaction(() -> loginLogGateway.createLoginLog(LoginLogConvertor.toEntity(cmd.getCo())));
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> loginLogGateway.createLoginLog(LoginLogConvertor.toEntity(cmd.getCo())), "创建登录日志");
 	}
 
 }

@@ -17,11 +17,9 @@
 
 package org.laokou.auth.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import org.laokou.auth.convertor.NoticeLogConvertor;
 import org.laokou.auth.dto.NoticeLogSaveCmd;
-import org.laokou.auth.dto.clientobject.NoticeLogCO;
 import org.laokou.auth.gateway.NoticeLogGateway;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
@@ -43,15 +41,8 @@ public class NoticeLogSaveCmdExe {
 	@Async("virtualThreadExecutor")
 	@CommandLog
 	public void executeVoid(NoticeLogSaveCmd cmd) {
-		NoticeLogCO co = cmd.getCo();
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.DOMAIN);
-			transactionalUtils
-				.executeInTransaction(() -> noticeLogGateway.createNoticeLog(NoticeLogConvertor.toEntity(co)));
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> noticeLogGateway.createNoticeLog(NoticeLogConvertor.toEntity(cmd.getCo())), "创建通知日志");
 	}
 
 }

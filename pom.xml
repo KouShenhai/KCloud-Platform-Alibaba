@@ -145,7 +145,7 @@
     <!-- nacos版本 -->
     <nacos.version>3.3.0</nacos.version>
     <!-- micrometer-tracing版本 -->
-    <micrometer-tracing.version>1.7.2</micrometer-tracing.version>
+    <micrometer-tracing.version>1.8.0</micrometer-tracing.version>
     <!-- netty版本 -->
     <netty.version>4.2.20.Final</netty.version>
     <!-- grpc版本 -->

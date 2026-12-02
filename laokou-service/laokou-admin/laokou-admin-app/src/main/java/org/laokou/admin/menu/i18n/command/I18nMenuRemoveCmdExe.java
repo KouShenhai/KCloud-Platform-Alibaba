@@ -40,7 +40,7 @@ public class I18nMenuRemoveCmdExe {
 	@CommandLog
 	public void executeVoid(I18nMenuRemoveCmd cmd) {
 		// 校验参数
-		transactionalUtils.executeInTransaction(() -> i18nMenuDomainService.deleteI18nMenu(cmd.getIds()));
+		transactionalUtils.executeInTransaction(() -> i18nMenuDomainService.deleteI18nMenu(cmd.getIds()), "删除国际化菜单");
 	}
 
 }

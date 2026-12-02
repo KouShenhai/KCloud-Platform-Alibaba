@@ -18,11 +18,13 @@
 package org.laokou.iot.product.command;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
+import org.laokou.iot.product.ability.ProductDomainService;
 import org.laokou.iot.product.dto.ProductRemoveCmd;
 import org.springframework.stereotype.Component;
-import org.laokou.iot.product.ability.ProductDomainService;
 
 /**
  *
@@ -30,6 +32,7 @@ import org.laokou.iot.product.ability.ProductDomainService;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductRemoveCmdExe {
@@ -40,8 +43,8 @@ public class ProductRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(ProductRemoveCmd cmd) {
-		// 校验参数
-		transactionalUtils.executeInTransaction(() -> productDomainService.deleteProduct(cmd.getIds()));
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> productDomainService.deleteProduct(cmd.getIds()),
+				"删除产品");
 	}
 
 }

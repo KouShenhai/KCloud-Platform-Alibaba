@@ -26,14 +26,22 @@ import org.laokou.common.idempotent.annotation.Idempotent;
 import org.laokou.common.log.annotation.OperateLog;
 import org.laokou.common.trace.annotation.TraceLog;
 import org.laokou.iot.device.api.DevicesServiceI;
+import org.laokou.iot.device.dto.DeviceCommandPageQry;
+import org.laokou.iot.device.dto.DeviceDownCommandCmd;
 import org.laokou.iot.device.dto.DeviceExportCmd;
 import org.laokou.iot.device.dto.DeviceGetQry;
 import org.laokou.iot.device.dto.DeviceImportCmd;
 import org.laokou.iot.device.dto.DeviceModifyCmd;
 import org.laokou.iot.device.dto.DevicePageQry;
+import org.laokou.iot.device.dto.DevicePropertiesGetQry;
+import org.laokou.iot.device.dto.DevicePropertyHistoryPageQry;
 import org.laokou.iot.device.dto.DeviceRemoveCmd;
 import org.laokou.iot.device.dto.DeviceSaveCmd;
 import org.laokou.iot.device.dto.clientobject.DeviceCO;
+import org.laokou.iot.device.dto.clientobject.DevicePropertiesCO;
+import org.laokou.iot.device.dto.clientobject.DevicePropertyHistoryCO;
+import org.laokou.iot.gateway.dto.clientobject.GatewayCommandCO;
+import org.laokou.iot.gateway.dto.clientobject.GatewayCommandReplyCO;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -46,6 +54,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
 
 /**
  *
@@ -115,6 +127,53 @@ public class DevicesController {
 	@Operation(summary = "查看设备详情", description = "查看设备详情")
 	public Result<DeviceCO> getDeviceById(@PathVariable Long id) {
 		return devicesServiceI.getDeviceById(new DeviceGetQry(id));
+	}
+
+	@TraceLog
+	@GetMapping("/v1/devices/{id}/properties")
+	@PreAuthorize("hasAuthority('read') and hasAuthority('iot:device:preview')")
+	@Operation(summary = "查看设备实时属性", description = "查看设备实时属性")
+	public Result<DevicePropertiesCO> getDevicePropertiesById(@PathVariable Long id) {
+		return devicesServiceI.getDevicePropertiesById(new DevicePropertiesGetQry(id));
+	}
+
+	@TraceLog
+	@PostMapping("/v1/devices/properties/history/page")
+	@PreAuthorize("hasAuthority('read') and hasAuthority('iot:device:page-property-history')")
+	@Operation(summary = "分页查询设备历史属性", description = "分页查询设备历史属性")
+	public Result<Page<DevicePropertyHistoryCO>> pageDevicePropertyHistory(
+			@Validated @RequestBody DevicePropertyHistoryPageQry qry) {
+		return devicesServiceI.pageDevicePropertyHistory(qry);
+	}
+
+	@Idempotent
+	@PostMapping("/v1/devices/commands/read-device-properties-command")
+	@PreAuthorize("hasAuthority('write') and hasAuthority('iot:device:read-device-properties-command')")
+	@OperateLog(module = "设备管理", operation = "下发读取设备属性指令")
+	@Operation(summary = "下发读取设备属性指令", description = "下发读取设备属性指令")
+	public CompletableFuture<GatewayCommandReplyCO> downReadDevicePropertiesCommand(
+			@Validated @RequestBody DeviceDownCommandCmd cmd)
+			throws ExecutionException, InterruptedException, TimeoutException {
+		return devicesServiceI.downReadDevicePropertiesCommand(cmd);
+	}
+
+	@Idempotent
+	@PostMapping("/v1/devices/commands/write-device-properties-command")
+	@PreAuthorize("hasAuthority('write') and hasAuthority('iot:device:write-device-properties-command')")
+	@OperateLog(module = "设备管理", operation = "下发写入设备属性指令")
+	@Operation(summary = "下发写入设备属性指令", description = "下发写入设备属性指令")
+	public CompletableFuture<GatewayCommandReplyCO> downWriteDevicePropertiesCommand(
+			@Validated @RequestBody DeviceDownCommandCmd cmd)
+			throws ExecutionException, InterruptedException, TimeoutException {
+		return devicesServiceI.downWriteDevicePropertiesCommand(cmd);
+	}
+
+	@TraceLog
+	@PostMapping("/v1/devices/commands/page")
+	@PreAuthorize("hasAuthority('read') and hasAuthority('iot:device:page-command')")
+	@Operation(summary = "分页查询设备指令列表", description = "分页查询设备指令列表")
+	public Result<Page<GatewayCommandCO>> pageDeviceCommand(@Validated @RequestBody DeviceCommandPageQry qry) {
+		return devicesServiceI.pageDeviceCommand(qry);
 	}
 
 }

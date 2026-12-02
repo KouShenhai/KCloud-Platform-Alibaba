@@ -17,7 +17,6 @@
 
 package org.laokou.iot.session.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -43,18 +42,8 @@ public class SessionRemoveCmdExe {
 
 	@CommandLog
 	public void executeVoid(SessionRemoveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			// 校验参数
-			transactionalUtils.executeInTransaction(() -> sessionDomainService.deleteSession(cmd.getIds()));
-		}
-		catch (Exception ex) {
-			log.error("删除会话失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sessionDomainService.deleteSession(cmd.getIds()),
+				"删除会话");
 	}
 
 }

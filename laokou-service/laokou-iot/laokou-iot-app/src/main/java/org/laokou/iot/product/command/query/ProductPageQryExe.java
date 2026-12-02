@@ -17,9 +17,12 @@
 
 package org.laokou.iot.product.command.query;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.i18n.dto.Page;
 import org.laokou.common.i18n.dto.Result;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.product.convertor.ProductConvertor;
 import org.laokou.iot.product.dto.ProductPageQry;
 import org.laokou.iot.product.dto.clientobject.ProductCO;
@@ -34,6 +37,7 @@ import java.util.List;
  *
  * @author laokou
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductPageQryExe {
@@ -41,9 +45,19 @@ public class ProductPageQryExe {
 	private final ProductMapper productMapper;
 
 	public Result<Page<ProductCO>> execute(ProductPageQry qry) {
-		List<ProductDO> list = productMapper.selectObjectPage(qry);
-		long total = productMapper.selectObjectCount(qry);
-		return Result.ok(Page.create(list.stream().map(ProductConvertor::toClientObject).toList(), total));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			List<ProductDO> list = productMapper.selectObjectPage(qry);
+			long total = productMapper.selectObjectCount(qry);
+			return Result.ok(Page.create(ProductConvertor.toClientObjects(list), total));
+		}
+		catch (Exception ex) {
+			log.error("分页查询产品失败，错误信息：{}", ex.getMessage(), ex);
+			throw ex;
+		}
+		finally {
+			DynamicDataSourceContextHolder.clear();
+		}
 	}
 
 }

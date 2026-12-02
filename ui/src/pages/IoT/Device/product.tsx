@@ -4,7 +4,7 @@ import {
 	pageProduct,
 	removeProduct,
 } from '@/services/iot/product';
-import { pageProductCategory } from '@/services/iot/productCategory';
+import { listTreeProductCategory } from '@/services/iot/productCategory';
 import { trim } from '@/utils/format';
 import { useAccess, useIntl } from '@@/exports';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
@@ -12,7 +12,7 @@ import { ProColumns, ProTable } from '@ant-design/pro-components';
 import type { ActionType } from '@ant-design/pro-components';
 import { Button, message, Modal } from 'antd';
 import { TableRowSelection } from 'antd/es/table/interface';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { v7 as uuidV7 } from 'uuid';
 
 export default () => {
@@ -26,7 +26,8 @@ export default () => {
 	const [title, setTitle] = useState('');
 	const [readOnly, setReadOnly] = useState(false);
 	const [ids, setIds] = useState<any>([]);
-	const [categoryMap, setCategoryMap] = useState<Record<number, string>>({});
+	const [categoryTree, setCategoryTree] = useState<any[]>([]);
+	const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
 	const [requestId, setRequestId] = useState('');
 
 	type TableColumns = {
@@ -40,6 +41,21 @@ export default () => {
 		remark: string | undefined;
 		createTime: string | undefined;
 	};
+
+	const deviceTypeOptions = [
+		{
+			value: 1,
+			label: t('iot.product.deviceType.direct'),
+		},
+		{
+			value: 2,
+			label: t('iot.product.deviceType.gateway'),
+		},
+		{
+			value: 3,
+			label: t('iot.product.deviceType.monitor'),
+		},
+	];
 
 	const getPageQueryParam = (params: any) => {
 		return {
@@ -60,32 +76,41 @@ export default () => {
 		};
 	};
 
-	const loadCategoryOptions = async () => {
-		return pageProductCategory({
-			pageNum: 1,
-			pageSize: 1000,
-			pageIndex: 0,
-		}).then((res) => {
-			const records = res?.data?.records || [];
-			const map: Record<number, string> = {};
-			const options = records.map((item: any) => {
-				map[item?.id] = item?.name;
-				return { label: item?.name, value: item?.id };
-			});
-			setCategoryMap(map);
-			return options;
+	const buildCategoryMap = (
+		nodes: any[],
+		map: Record<string, string> = {},
+	): Record<string, string> => {
+		nodes.forEach((node) => {
+			if (node?.id !== undefined && node?.id !== null) {
+				map[String(node.id)] = node?.name;
+			}
+			if (Array.isArray(node?.children) && node.children.length > 0) {
+				buildCategoryMap(node.children, map);
+			}
 		});
+		return map;
+	};
+
+	const getProductCategoryTree = async () => {
+		const res = await listTreeProductCategory({});
+		const tree = res?.data || [];
+		setCategoryTree(tree);
+		setCategoryMap(buildCategoryMap(tree));
 	};
 
 	const rowSelection: TableRowSelection<TableColumns> = {
 		onChange: (selectedRowKeys) => {
-			const ids: number[] = [];
+			const selectedIds: number[] = [];
 			selectedRowKeys.forEach((item) => {
-				ids.push(item as number);
+				selectedIds.push(item as number);
 			});
-			setIds(ids);
+			setIds(selectedIds);
 		},
 	};
+
+	useEffect(() => {
+		getProductCategoryTree().catch(console.log);
+	}, []);
 
 	const columns: ProColumns<TableColumns>[] = [
 		{
@@ -107,17 +132,23 @@ export default () => {
 			title: t('iot.product.categoryId'),
 			key: 'categoryId',
 			dataIndex: 'categoryId',
-			valueType: 'select',
+			valueType: 'treeSelect',
 			ellipsis: true,
 			fieldProps: {
+				allowClear: true,
+				treeDefaultExpandAll: true,
+				treeData: categoryTree,
+				fieldNames: {
+					label: 'name',
+					value: 'id',
+					children: 'children',
+				},
 				placeholder: t('iot.product.placeholder.categoryId'),
 			},
-			request: async () => {
-				return loadCategoryOptions();
-			},
 			render: (_, record) => {
-				return record?.categoryId !== undefined
-					? categoryMap[record.categoryId] || record.categoryId
+				return record?.categoryId !== undefined &&
+					record?.categoryId !== null
+					? categoryMap[String(record.categoryId)] || record.categoryId
 					: '-';
 			},
 		},
@@ -129,21 +160,29 @@ export default () => {
 			ellipsis: true,
 			fieldProps: {
 				placeholder: t('iot.product.placeholder.deviceType'),
-				options: [
-					{
-						value: 1,
-						label: t('iot.product.deviceType.direct'),
-					},
-					{
-						value: 2,
-						label: t('iot.product.deviceType.gateway'),
-					},
-					{
-						value: 3,
-						label: t('iot.product.deviceType.monitor'),
-					},
-				],
+				options: deviceTypeOptions,
 			},
+		},
+		{
+			title: t('iot.product.cpId'),
+			dataIndex: 'cpId',
+			valueType: 'digit',
+			hideInSearch: true,
+			ellipsis: true,
+		},
+		{
+			title: t('iot.product.tpId'),
+			dataIndex: 'tpId',
+			valueType: 'digit',
+			hideInSearch: true,
+			ellipsis: true,
+		},
+		{
+			title: t('iot.product.remark'),
+			dataIndex: 'remark',
+			valueType: 'text',
+			hideInSearch: true,
+			ellipsis: true,
 		},
 		{
 			title: t('common.createTime'),
@@ -156,7 +195,7 @@ export default () => {
 		},
 		{
 			title: t('common.createTime'),
-			dataIndex: 'createTime',
+			dataIndex: 'createTimeValue',
 			valueType: 'dateRange',
 			hideInTable: true,
 			fieldProps: {
@@ -247,6 +286,8 @@ export default () => {
 				title={title}
 				readOnly={readOnly}
 				dataSource={dataSource}
+				categoryTree={categoryTree}
+				deviceTypeOptions={deviceTypeOptions}
 				onComponent={async () => {
 					// @ts-ignore
 					actionRef?.current?.reload();
@@ -294,7 +335,7 @@ export default () => {
 									id: undefined,
 									name: '',
 									categoryId: undefined,
-									deviceType: undefined,
+									deviceType: 1,
 									imgUrl: '',
 									cpId: undefined,
 									tpId: undefined,
@@ -312,18 +353,18 @@ export default () => {
 							danger
 							icon={<DeleteOutlined />}
 							onClick={() => {
+								if (ids.length === 0) {
+									message
+										.warning(t('toast.selectAtLeastOne'))
+										.then();
+									return;
+								}
 								Modal.confirm({
 									title: t('confirm.deleteTitle'),
 									content: t('confirm.deleteContent'),
 									okText: t('common.ok'),
 									cancelText: t('common.cancel'),
 									onOk: async () => {
-										if (ids.length === 0) {
-											message
-												.warning(t('toast.selectAtLeastOne'))
-												.then();
-											return;
-										}
 										removeProduct(ids).then((res) => {
 											if (res.code === 'OK') {
 												message

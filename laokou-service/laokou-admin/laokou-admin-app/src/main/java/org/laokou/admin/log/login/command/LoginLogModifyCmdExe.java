@@ -23,6 +23,7 @@ import org.laokou.admin.log.login.convertor.LoginLogConvertor;
 import org.laokou.admin.log.login.dto.LoginLogModifyCmd;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.springframework.stereotype.Component;
 
 /**
@@ -41,8 +42,8 @@ public class LoginLogModifyCmdExe {
 	@CommandLog
 	public void executeVoid(LoginLogModifyCmd cmd) {
 		// 校验参数
-		transactionalUtils
-			.executeInTransaction(() -> loginLogDomainService.updateLoginLog(LoginLogConvertor.toEntity(cmd.getCo())));
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> loginLogDomainService.updateLoginLog(LoginLogConvertor.toEntity(cmd.getCo())), "更新登录日志");
 	}
 
 }

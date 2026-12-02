@@ -15,67 +15,20 @@
  *
  */
 
-package org.laokou.iot.device.model;
+package org.laokou.iot.device.gatewayimpl.database;
 
-import lombok.Data;
+import org.apache.ibatis.annotations.Mapper;
+import org.laokou.common.mybatisplus.mapper.CrudMapper;
+import org.laokou.iot.device.gatewayimpl.database.dataobject.DevicePropertyDO;
+import org.springframework.stereotype.Repository;
 
 /**
- *
- * 设备领域对象【实体】.
+ * 设备历史属性数据库映射.
  *
  * @author laokou
  */
-@Data
-public class DeviceE {
-
-	/**
-	 * ID.
-	 */
-	private Long id;
-
-	/**
-	 * 设备序列号.
-	 */
-	private String sn;
-
-	/**
-	 * 设备名称.
-	 */
-	private String name;
-
-	/**
-	 * 设备状态 0在线 1离线.
-	 */
-	private Integer status;
-
-	/**
-	 * 设备经度.
-	 */
-	private Double longitude;
-
-	/**
-	 * 设备纬度.
-	 */
-	private Double latitude;
-
-	/**
-	 * 设备图片URL.
-	 */
-	private String imgUrl;
-
-	/**
-	 * 设备地址.
-	 */
-	private String address;
-
-	/**
-	 * 设备备注.
-	 */
-	private String remark;
-
-	/**
-	 * 产品ID.
-	 */
-	private Long productId;
+@Mapper
+@Repository
+public interface DevicePropertyMapper extends CrudMapper<Long, Integer, DevicePropertyDO> {
 
 }

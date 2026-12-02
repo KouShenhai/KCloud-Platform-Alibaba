@@ -4,7 +4,6 @@ import {
 	type GatewayCommandPageQry,
 	type GatewayId,
 } from '@/services/iot/gateway';
-import { trim } from '@/utils/format';
 import { useIntl } from '@@/exports';
 import { ProTable } from '@ant-design/pro-components';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
@@ -37,7 +36,7 @@ export const GatewayCommandTable = ({ id }: { id: GatewayId }) => {
 			pageSize,
 			pageNum,
 			pageIndex: pageSize * (pageNum - 1),
-			command: trim(params.command ?? ''),
+			command: 'reboot_gateway',
 			status: params.status == null ? undefined : Number(params.status),
 			replyStatus: params.replyStatus == null ? undefined : Number(params.replyStatus),
 			params: {
@@ -62,26 +61,16 @@ export const GatewayCommandTable = ({ id }: { id: GatewayId }) => {
 			title: t('iot.gateway.command.gatewaySn'),
 			dataIndex: 'gatewaySn',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			width: 180,
 			ellipsis: true,
 		},
 		{
 			title: t('iot.gateway.command.command'),
+			key: 'commandTable',
 			dataIndex: 'command',
-			valueType: 'select',
+			search: false,
 			width: 160,
-			initialValue: 'reboot_gateway',
-			hideInTable: true,
-			valueEnum: {
-				reboot_gateway: { text: t('iot.gateway.command.reboot') }
-			},
-		},
-		{
-			title: t('iot.gateway.command.command'),
-			dataIndex: 'command',
-			width: 160,
-			hideInSearch: true,
 			valueEnum: {
 				reboot_gateway: { text: t('iot.gateway.command.reboot') },
 				read_device_properties: { text: t('iot.gateway.command.read') },
@@ -94,7 +83,7 @@ export const GatewayCommandTable = ({ id }: { id: GatewayId }) => {
 			title: t('iot.gateway.command.deviceSn'),
 			dataIndex: 'deviceSn',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
@@ -132,22 +121,23 @@ export const GatewayCommandTable = ({ id }: { id: GatewayId }) => {
 		},
 		{
 			title: t('iot.gateway.command.downTime'),
-			key: 'createTime',
+			key: 'downTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 		},
 		{
 			title: t('iot.gateway.command.replyTime'),
 			dataIndex: 'replyTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 		},
 		{
 			title: t('iot.gateway.command.downTime'),
-			dataIndex: 'createTime',
+			key: 'createTimeRange',
+			dataIndex: 'createTimeRange',
 			valueType: 'dateRange',
 			hideInTable: true,
 			fieldProps: {

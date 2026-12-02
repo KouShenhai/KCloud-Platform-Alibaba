@@ -4,7 +4,9 @@
 
 [source,shell]
 ----
-# node版本必须大于或等于18.x
+# node版本必须大于或等于22.x
+nvm list available
+nvm install 24.13.0
 npm install -g pnpm
 pnpm install
 ----
@@ -21,4 +23,13 @@ pnpm dev
 [source,shell]
 ----
 pnpm build
+----
+
+== 清除依赖
+
+[source,shell]
+----
+# node版本必须大于或等于22.x
+npm install rimraf -g
+rimraf node_modules
 ----
