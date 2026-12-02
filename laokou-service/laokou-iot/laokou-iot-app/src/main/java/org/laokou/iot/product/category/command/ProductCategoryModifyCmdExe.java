@@ -17,7 +17,6 @@
 
 package org.laokou.iot.product.category.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
@@ -47,22 +46,12 @@ public class ProductCategoryModifyCmdExe {
 
 	@CommandLog
 	public void executeVoid(ProductCategoryModifyCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			ProductCategoryA productCategoryA = ProductCategoryDomainFactory.createProductCategoryA()
-				.create(ProductCategoryConvertor.toEntity(cmd.getCo()));
-			// 校验参数
-			productCategoryA.checkProductCategoryParam();
-			transactionalUtils
-				.executeInTransaction(() -> productCategoryDomainService.updateProductCategory(productCategoryA));
-		}
-		catch (Exception ex) {
-			log.error("修改产品类别失败，错误信息：{}", ex.getMessage(), ex);
-			throw ex;
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		ProductCategoryA productCategoryA = ProductCategoryDomainFactory.createProductCategoryA()
+			.create(ProductCategoryConvertor.toEntity(cmd.getCo()));
+		// 校验参数
+		productCategoryA.checkProductCategoryParam();
+		transactionalUtils.executeInTransaction(DSConstants.IOT,
+				() -> productCategoryDomainService.updateProductCategory(productCategoryA), "更新产品类别");
 	}
 
 }

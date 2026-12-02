@@ -68,8 +68,6 @@ public class DevicePropertySaveCmdExe {
 					.selectOne(Wrappers.lambdaQuery(DeviceDO.class).eq(DeviceDO::getSn, sn).last("limit 1")));
 				DevicePropertyA devicePropertyA = DeviceDomainFactory.createDevicePropertyA()
 					.create(DeviceConvertor.toEntity(msg, deviceDO));
-				transactionalUtils
-					.executeInTransaction(() -> deviceDomainService.createDeviceProperty(devicePropertyA));
 			}
 		}
 		catch (Exception ex) {

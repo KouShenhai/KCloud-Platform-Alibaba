@@ -17,7 +17,6 @@
 
 package org.laokou.oss.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
@@ -44,14 +43,8 @@ public class OssLogSaveCmdExe {
 	@Async("virtualThreadExecutor")
 	@CommandLog
 	public void executeVoid(OssLogSaveCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.DOMAIN);
-			transactionalUtils
-				.executeInTransaction(() -> ossDomainService.createOssLog(OssLogConvertor.toEntity(cmd.getCo())));
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+		transactionalUtils.executeInTransaction(DSConstants.DOMAIN,
+				() -> ossDomainService.createOssLog(OssLogConvertor.toEntity(cmd.getCo())), "创建OSS日志");
 	}
 
 }
