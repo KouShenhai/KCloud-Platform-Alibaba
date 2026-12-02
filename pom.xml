@@ -191,7 +191,7 @@
     <!-- httpcore5版本 -->
     <httpcore5.version>5.5</httpcore5.version>
     <!-- hibernate-validator版本 -->
-    <hibernate-validator.version>9.1.6.Final</hibernate-validator.version>
+    <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
     <!-- ip2region版本 -->
     <ip2region.version>3.3.8</ip2region.version>
     <!-- spring-kafka版本 -->
