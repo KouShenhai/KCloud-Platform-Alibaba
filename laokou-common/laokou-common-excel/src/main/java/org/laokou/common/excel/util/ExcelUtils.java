@@ -183,12 +183,12 @@ public final class ExcelUtils {
 		/**
 		 * Temporary storage of data.
 		 */
-		private final List<DO> CACHED_DATA_LIST;
+		private final List<DO> dataList;
 
 		/**
 		 * 错误信息.
 		 */
-		private final List<String> ERRORS;
+		private final List<String> errors;
 
 		private final MybatisUtils mybatisUtils;
 
@@ -206,8 +206,8 @@ public final class ExcelUtils {
 				ExcelConvertor<DO, EXCEL> convertor, ExcelValidator<EXCEL> validator, Class<?>[] groups) {
 			this.clazz = clazz;
 			this.validator = validator;
-			this.ERRORS = new ArrayList<>();
-			this.CACHED_DATA_LIST = ListUtils.newArrayListWithExpectedSize(DEFAULT_SIZE);
+			this.errors = new ArrayList<>();
+			this.dataList = ListUtils.newArrayListWithExpectedSize(DEFAULT_SIZE);
 			this.mybatisUtils = mybatisUtils;
 			this.consumer = consumer;
 			this.convertor = convertor;
@@ -226,11 +226,11 @@ public final class ExcelUtils {
 				validates = ValidatorUtils.validate(excel, groups);
 			}
 			if (CollectionExtUtils.isNotEmpty(validates)) {
-				ERRORS.add(getTemplate(currentRowNum,
+				errors.add(getTemplate(currentRowNum,
 						StringUtils.collectionToDelimitedString(validates, StringConstants.DROP)));
 			}
 			else {
-				CACHED_DATA_LIST.add(convertor.toDataObject(excel));
+				dataList.add(convertor.toDataObject(excel));
 			}
 		}
 
@@ -243,16 +243,15 @@ public final class ExcelUtils {
 		@Override
 		public void doAfterAllAnalysed(AnalysisContext context) {
 			// log.info("完成数据解析");
-			if (CollectionExtUtils.isNotEmpty(ERRORS)) {
-				CACHED_DATA_LIST.clear();
-				throw new BizException("B_Excel_ImportFailed", "Excel导入失败【仅显示前100条】",
-						ERRORS.subList(0, Math.min(ERRORS.size(), 100)));
+			if (CollectionExtUtils.isNotEmpty(errors)) {
+				dataList.clear();
+				throw new BizException("B_Excel_ImportFailed", "Excel导入失败", errors);
 			}
-			if (CollectionExtUtils.isNotEmpty(CACHED_DATA_LIST)) {
+			if (CollectionExtUtils.isNotEmpty(dataList)) {
 				try (ExecutorService virtualTaskExecutor = ThreadUtils.newVirtualTaskExecutor()) {
-					mybatisUtils.batch(CACHED_DATA_LIST, clazz, consumer, virtualTaskExecutor);
+					mybatisUtils.batch(dataList, 1000, 180, clazz, consumer, virtualTaskExecutor);
 					// 清除数据
-					CACHED_DATA_LIST.clear();
+					dataList.clear();
 				}
 			}
 		}

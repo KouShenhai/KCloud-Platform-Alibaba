@@ -70,31 +70,23 @@ class MybatisUtilsTest {
 
 	@Test
 	void test_mybatisPlus() {
-		Assertions.assertThat(testUserMapper).isNotNull();
-		Assertions.assertThat(mybatisUtils).isNotNull();
 		Assertions.assertThatNoException().isThrownBy(testUserMapper::deleteAllUser);
-		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO(), getTestUser1DO()), TestUserMapper.class,
-					TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
 		List<TestUserDO> list = testUserMapper.selectList(Wrappers.emptyWrapper());
 		Assertions.assertThat(list.size()).isEqualTo(2);
 		Assertions.assertThat(list.stream().map(TestUserDO::getName).anyMatch("张三"::equals)).isTrue();
 		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
+		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
+		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
+		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
 		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), TestUserMapper.class, "master",
+			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 180, TestUserMapper.class,
 					TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
 		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
 		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 100, 180, TestUserMapper.class,
-					"master", TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
-		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
-		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
-		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
-		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 100, 180, TestUserMapper.class,
+			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 180, TestUserMapper.class,
 					TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
 		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
@@ -112,21 +104,6 @@ class MybatisUtilsTest {
 		testUserDO.setTenantId(1L);
 		testUserDO.setDelFlag(0);
 		testUserDO.setId(8L);
-		testUserDO.setDeptId(1L);
-		return testUserDO;
-	}
-
-	private TestUserDO getTestUser1DO() {
-		TestUserDO testUserDO = new TestUserDO();
-		testUserDO.setName("李四");
-		testUserDO.setCreator(1L);
-		testUserDO.setEditor(1L);
-		testUserDO.setCreateTime(InstantUtils.now());
-		testUserDO.setUpdateTime(InstantUtils.now());
-		testUserDO.setVersion(0);
-		testUserDO.setTenantId(1L);
-		testUserDO.setDelFlag(0);
-		testUserDO.setId(20L);
 		testUserDO.setDeptId(1L);
 		return testUserDO;
 	}
