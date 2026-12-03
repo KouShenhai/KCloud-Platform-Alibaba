@@ -249,7 +249,7 @@ public final class ExcelUtils {
 			}
 			if (CollectionExtUtils.isNotEmpty(dataList)) {
 				try (ExecutorService virtualTaskExecutor = ThreadUtils.newVirtualTaskExecutor()) {
-					mybatisUtils.batch(dataList, 1000, 180, clazz, consumer, virtualTaskExecutor);
+					mybatisUtils.batch(dataList, 50000, 180, clazz, consumer, virtualTaskExecutor);
 					// 清除数据
 					dataList.clear();
 				}
