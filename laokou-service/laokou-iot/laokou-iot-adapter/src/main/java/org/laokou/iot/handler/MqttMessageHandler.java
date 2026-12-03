@@ -44,7 +44,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * @author laokou
@@ -59,10 +58,13 @@ public final class MqttMessageHandler {
 
 	private final DefaultRedisScript<@NonNull Long> script;
 
-	public MqttMessageHandler(RedisUtils redisUtils, DevicePropertySaveCmdExe devicePropertySaveCmdExe)
-			throws IOException {
+	private final ExecutorService virtualTaskExecutor;
+
+	public MqttMessageHandler(RedisUtils redisUtils, DevicePropertySaveCmdExe devicePropertySaveCmdExe,
+			ExecutorService virtualTaskExecutor) throws IOException {
 		this.redisUtils = redisUtils;
 		this.devicePropertySaveCmdExe = devicePropertySaveCmdExe;
+		this.virtualTaskExecutor = virtualTaskExecutor;
 		this.script = new DefaultRedisScript<>(
 				ResourceExtUtils.getResource("lua/set_properties.lua").getContentAsString(StandardCharsets.UTF_8),
 				Long.class);
@@ -86,17 +88,12 @@ public final class MqttMessageHandler {
 		}
 		List<Object> list = messages.stream().map(MqttForyFactory.INSTANCE::deserialize).toList();
 		List<UpReportPropertiesDeviceMessage> deviceMessages = list.stream()
-			.filter(UpReportPropertiesDeviceMessage.class::isInstance)
 			.map(UpReportPropertiesDeviceMessage.class::cast)
 			.toList();
 		// 使用虚拟线程并发执行，但等待全部完成后再返回以保证 ACK 语义
-		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			CompletableFuture<Void> cacheFuture = CompletableFuture.runAsync(() -> setPropertiesCache(list), executor);
-			CompletableFuture<Void> dbFuture = deviceMessages.isEmpty()
-				? CompletableFuture.completedFuture(null)
-				: CompletableFuture.runAsync(() -> devicePropertySaveCmdExe.executeBatch(deviceMessages), executor);
-			CompletableFuture.allOf(cacheFuture, dbFuture).join();
-		}
+		CompletableFuture<Void> cacheFuture = CompletableFuture.runAsync(() -> setPropertiesCache(list), virtualTaskExecutor);
+		CompletableFuture<Void> dbFuture =  CompletableFuture.runAsync(() -> devicePropertySaveCmdExe.executeBatch(deviceMessages), virtualTaskExecutor);
+		CompletableFuture.allOf(cacheFuture, dbFuture).join();
 	}
 	// @formatter:on
 
