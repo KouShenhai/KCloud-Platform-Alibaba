@@ -1,3 +1,20 @@
+/*
+ * Copyright (c) 2022-2026 KCloud-Platform-IoT Author or Authors. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+
 package org.laokou.common.mybatisplus.util;
 
 import com.google.common.collect.Lists;
@@ -20,6 +37,9 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
+/**
+ * @author laokou
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -47,13 +67,9 @@ public class MybatisUtils {
 	 * @param consumer 执行函数（建议底层 SQL 具备幂等性）
 	 * @param virtualTaskExecutor 虚拟线程执行器
 	 */
-	public <DO, MAPPER extends CrudMapper<?, ?, DO>> BatchResult<DO> batch(
-		List<DO> dataList,
-		int partitionSize,
-		int maxConcurrency,
-		Class<MAPPER> clazz,
-		BiConsumer<MAPPER, DO> consumer,
-		ExecutorService virtualTaskExecutor) {
+	public <DO, MAPPER extends CrudMapper<?, ?, DO>> BatchResult<DO> batch(List<DO> dataList, int partitionSize,
+			int maxConcurrency, Class<MAPPER> clazz, BiConsumer<MAPPER, DO> consumer,
+			ExecutorService virtualTaskExecutor) {
 
 		if (CollectionExtUtils.isEmpty(dataList)) {
 			return new BatchResult<>(0, Collections.emptyList());
@@ -100,10 +116,8 @@ public class MybatisUtils {
 		return new BatchResult<>(successCount.get(), failedShards);
 	}
 
-	private <DO, MAPPER extends CrudMapper<?, ?, DO>> void executeShard(
-		List<DO> shard,
-		Class<MAPPER> clazz,
-		BiConsumer<MAPPER, DO> consumer) {
+	private <DO, MAPPER extends CrudMapper<?, ?, DO>> void executeShard(List<DO> shard, Class<MAPPER> clazz,
+			BiConsumer<MAPPER, DO> consumer) {
 		try (SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH, false)) {
 			try {
 				MAPPER mapper = sqlSession.getMapper(clazz);
@@ -129,4 +143,5 @@ public class MybatisUtils {
 			}
 		}
 	}
+
 }
