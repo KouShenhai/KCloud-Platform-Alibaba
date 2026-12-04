@@ -21,23 +21,20 @@ import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.laokou.common.context.util.UserUtils;
-import org.laokou.common.core.util.ForyJsonUtils;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.i18n.common.exception.GlobalException;
 import org.laokou.common.i18n.util.ObjectUtils;
-import org.laokou.common.i18n.util.RedisKeyUtils;
 import org.laokou.common.mqtt.client.GatewayCommandFutureManager;
 import org.laokou.common.mqtt.client.MqttClientManager;
 import org.laokou.common.mqtt.client.MqttForyFactory;
 import org.laokou.common.mqtt.client.SpringMqttClientProperties;
 import org.laokou.common.mqtt.client.message.UpCommandReplyGatewayMessage;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
-import org.laokou.common.redis.util.RedisUtils;
 import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.device.gatewayimpl.database.DeviceMapper;
 import org.laokou.iot.device.gatewayimpl.database.dataobject.DeviceDO;
 import org.laokou.iot.gateway.ability.GatewayDomainService;
+import org.laokou.iot.gateway.config.GatewayStatusManager;
 import org.laokou.iot.gateway.convertor.GatewayConvertor;
 import org.laokou.iot.gateway.dto.GatewayDownCommandCmd;
 import org.laokou.iot.gateway.dto.clientobject.GatewayCommandReplyCO;
@@ -45,11 +42,8 @@ import org.laokou.iot.gateway.factory.GatewayDomainFactory;
 import org.laokou.iot.gateway.gatewayimpl.database.GatewayMapper;
 import org.laokou.iot.gateway.gatewayimpl.database.dataobject.GatewayDO;
 import org.laokou.iot.gateway.model.GatewayCommandA;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -80,7 +74,7 @@ public class GatewayDownCommandCmdExe {
 
 	private final ExecutorService virtualThreadExecutor;
 
-	private final RedisUtils redisUtils;
+	private final GatewayStatusManager gatewayStatusManager;
 
 	@CommandLog
 	public CompletableFuture<GatewayCommandReplyCO> execute(GatewayDownCommandCmd cmd)
@@ -95,12 +89,15 @@ public class GatewayDownCommandCmdExe {
 						springMqttClientProperties));
 			// 校验类型
 			gatewayCommandA.checkCommand();
-			if (isGatewayOffline(gatewayCommandA)) {
+			// 指令ID
+			Long commandId = gatewayCommandA.getId();
+			// 判断网关状态
+			if (gatewayStatusManager.isOffline(gatewayDO.getSn())) {
 				return CompletableFuture.completedFuture(new GatewayCommandReplyCO(null, "网关已离线"))
 					.whenCompleteAsync((_, _) -> createGatewayCommand(new UpCommandReplyGatewayMessage(),
 							gatewayCommandA, "网关已离线"));
 			}
-			Long commandId = gatewayCommandA.getId();
+			// 监听回复指令
 			CompletableFuture<UpCommandReplyGatewayMessage> future = gatewayCommandFutureManager
 				.put(gatewayCommandA.getId(), new CompletableFuture<>())
 				.completeOnTimeout(GatewayConvertor.toMessage(),
@@ -147,22 +144,6 @@ public class GatewayDownCommandCmdExe {
 		gatewayCommandA.getReplyInfo(reply.getPayload(), reply.getMessage(), reply.getTimestamp(), message);
 		transactionalUtils.executeInTransaction(DSConstants.IOT,
 				() -> gatewayDomainService.createGatewayCommand(gatewayCommandA), "创建网关指令");
-	}
-
-	@SuppressWarnings({ "rawtypes" })
-	private boolean isGatewayOffline(GatewayCommandA gatewayCommandA) {
-		String gatewayPropertiesKey = RedisKeyUtils.getGatewayPropertiesKey(UserUtils.getTenantCode(),
-				gatewayCommandA.getGatewayCommandE().getGatewaySn());
-		DefaultRedisScript<List> script = new DefaultRedisScript<>(
-				"return redis.call('HMGET', KEYS[1], 'timestamp', 'data')", List.class);
-		List<?> values = redisUtils.redisTemplate().execute(script, List.of(gatewayPropertiesKey));
-		if (values.getFirst() instanceof String str1 && values.get(1) instanceof String str2) {
-			Map<String, Object> map = ForyJsonUtils.toBean(str2, Map.class);
-			long timestamp = Long.parseLong(str1);
-			long interval = (long) map.get("interval");
-			return System.currentTimeMillis() > timestamp + interval * 1000L;
-		}
-		return true;
 	}
 
 }

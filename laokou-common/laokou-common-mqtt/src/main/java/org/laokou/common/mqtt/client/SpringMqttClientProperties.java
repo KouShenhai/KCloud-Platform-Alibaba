@@ -35,7 +35,7 @@ public final class SpringMqttClientProperties implements InitializingBean {
 
 	private String clientId;
 
-	private int commandReplyTimeoutSeconds = 1;
+	private int commandReplyTimeoutSeconds = 10;
 
 	@Override
 	public void afterPropertiesSet() {
