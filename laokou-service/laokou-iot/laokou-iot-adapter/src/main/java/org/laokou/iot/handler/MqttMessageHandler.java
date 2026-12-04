@@ -23,17 +23,21 @@ import org.apache.pulsar.common.schema.SchemaType;
 import org.apache.pulsar.spring.annotation.PulsarListener;
 import org.apache.pulsar.spring.annotation.PulsarListeners;
 import org.apache.pulsar.spring.listener.AckMode;
+import org.apache.pulsar.spring.listener.Acknowledgement;
 import org.jspecify.annotations.NonNull;
 import org.laokou.common.core.util.CollectionExtUtils;
 import org.laokou.common.core.util.ForyJsonUtils;
 import org.laokou.common.i18n.util.RedisKeyUtils;
 import org.laokou.common.i18n.util.ResourceExtUtils;
+import org.laokou.common.mqtt.client.GatewayCommandFutureManager;
 import org.laokou.common.mqtt.client.MqttForyFactory;
 import org.laokou.common.mqtt.client.message.MqttMessageType;
+import org.laokou.common.mqtt.client.message.UpCommandReplyGatewayMessage;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesDeviceMessage;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesGatewayMessage;
 import org.laokou.common.redis.util.RedisUtils;
 import org.laokou.iot.device.command.DevicePropertySaveCmdExe;
+import org.laokou.iot.gateway.model.enums.Command;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
@@ -60,11 +64,15 @@ public final class MqttMessageHandler {
 
 	private final ExecutorService virtualTaskExecutor;
 
+	private final GatewayCommandFutureManager gatewayCommandFutureManager;
+
 	public MqttMessageHandler(RedisUtils redisUtils, DevicePropertySaveCmdExe devicePropertySaveCmdExe,
-			ExecutorService virtualTaskExecutor) throws IOException {
+			ExecutorService virtualTaskExecutor, GatewayCommandFutureManager gatewayCommandFutureManager)
+			throws IOException {
 		this.redisUtils = redisUtils;
 		this.devicePropertySaveCmdExe = devicePropertySaveCmdExe;
 		this.virtualTaskExecutor = virtualTaskExecutor;
+		this.gatewayCommandFutureManager = gatewayCommandFutureManager;
 		this.script = new DefaultRedisScript<>(
 				ResourceExtUtils.getResource("lua/set_properties.lua").getContentAsString(StandardCharsets.UTF_8),
 				Long.class);
@@ -107,13 +115,49 @@ public final class MqttMessageHandler {
 			subscriptionType = SubscriptionType.Exclusive
 		)
 	})
-	public void handleIotUpReportPropertiesGatewayMessage(byte[] message) {
+	public void handleIotUpReportPropertiesGatewayMessage(byte[] message, Acknowledgement ack) {
 		if (message == null) {
 			return;
 		}
-		setPropertiesCache(Collections.singletonList(MqttForyFactory.INSTANCE.deserialize(message)));
+			setPropertiesCache(Collections.singletonList(MqttForyFactory.INSTANCE.deserialize(message)));
+			ack.acknowledge();
 	}
 	// @formatter:on
+
+	// @formatter:off
+	@PulsarListeners(value = {
+		@PulsarListener(
+			topics = "persistent://${system-settings.tenant-code}/gateway/" + MqttMessageType.UP_COMMAND_REPLY_GATEWAY_MESSAGE_TOPIC,
+			subscriptionName = "${system-settings.tenant-code}",
+			schemaType = SchemaType.BYTES,
+			ackMode = AckMode.MANUAL,
+			subscriptionType = SubscriptionType.Shared
+		)
+	})
+	// @formatter:on
+	public void handleUpCommandReplyGatewayMessage(byte[] msg, Acknowledgement ack) {
+		if (MqttForyFactory.INSTANCE
+			.deserialize(msg) instanceof UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
+			switch (Command.getByCode(upCommandReplyGatewayMessage.getCommand())) {
+				case REBOOT_GATEWAY -> handleAsyncGatewayCommandReply(upCommandReplyGatewayMessage);
+				case READ_DEVICE_PROPERTIES, WRITE_DEVICE_PROPERTIES ->
+					handleGatewayCommandReply(upCommandReplyGatewayMessage);
+			}
+		}
+		ack.acknowledge();
+	}
+
+	private void handleAsyncGatewayCommandReply(UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
+
+	}
+
+	private void handleGatewayCommandReply(UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
+		CompletableFuture<UpCommandReplyGatewayMessage> future = gatewayCommandFutureManager
+			.remove(upCommandReplyGatewayMessage.getRequestId());
+		if (future != null) {
+			future.complete(upCommandReplyGatewayMessage);
+		}
+	}
 
 	private void setPropertiesCache(List<Object> list) {
 		List<String> keys = new ArrayList<>(list.size());

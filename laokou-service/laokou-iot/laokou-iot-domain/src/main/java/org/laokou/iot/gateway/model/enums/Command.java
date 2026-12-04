@@ -18,6 +18,7 @@
 package org.laokou.iot.gateway.model.enums;
 
 import lombok.Getter;
+import org.laokou.common.i18n.util.EnumParser;
 
 /**
  * @author laokou
@@ -38,6 +39,10 @@ public enum Command {
 	Command(String code, String desc) {
 		this.code = code;
 		this.desc = desc;
+	}
+
+	public static Command getByCode(String code) {
+		return EnumParser.parse(Command.class, Command::getCode, code);
 	}
 
 }
