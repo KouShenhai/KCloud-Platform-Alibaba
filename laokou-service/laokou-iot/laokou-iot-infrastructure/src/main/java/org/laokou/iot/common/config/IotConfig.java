@@ -31,9 +31,7 @@ import org.laokou.common.mqtt.client.MqttClientManager;
 import org.laokou.common.mqtt.client.MqttEventLoop;
 import org.laokou.common.mqtt.client.MqttForyFactory;
 import org.laokou.common.mqtt.client.SpringMqttClientProperties;
-import org.laokou.common.redis.util.RedisUtils;
 import org.laokou.iot.device.gatewayimpl.mcp.DeviceMcpMapper;
-import org.laokou.iot.gateway.config.GatewayStatusManager;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -56,11 +54,6 @@ public class IotConfig {
 				ForyConstants.C_246);
 		MqttForyFactory.INSTANCE.register(org.laokou.common.mqtt.client.message.UpCommandReplyGatewayMessage.class,
 				ForyConstants.C_247);
-	}
-
-	@Bean
-	public GatewayStatusManager gatewayStatusManager(RedisUtils redisUtils) {
-		return new GatewayStatusManager(redisUtils);
 	}
 
 	@Bean

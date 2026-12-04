@@ -37,7 +37,7 @@ import org.laokou.common.mqtt.client.message.UpReportPropertiesDeviceMessage;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesGatewayMessage;
 import org.laokou.common.redis.util.RedisUtils;
 import org.laokou.iot.device.command.DevicePropertySaveCmdExe;
-import org.laokou.iot.gateway.model.enums.Command;
+import org.laokou.iot.gateway.model.enums.ExecMode;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
@@ -138,10 +138,9 @@ public final class MqttMessageHandler {
 	public void handleUpCommandReplyGatewayMessage(byte[] msg, Acknowledgement ack) {
 		if (MqttForyFactory.INSTANCE
 			.deserialize(msg) instanceof UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
-			switch (Command.getByCode(upCommandReplyGatewayMessage.getCommand())) {
-				case REBOOT_GATEWAY -> handleAsyncGatewayCommandReply(upCommandReplyGatewayMessage);
-				case READ_DEVICE_PROPERTIES, WRITE_DEVICE_PROPERTIES ->
-					handleGatewayCommandReply(upCommandReplyGatewayMessage);
+			switch (ExecMode.getByCode(upCommandReplyGatewayMessage.getExecMode())) {
+				case SYNC -> handleGatewayCommandReply(upCommandReplyGatewayMessage);
+				case ASYNC -> handleAsyncGatewayCommandReply(upCommandReplyGatewayMessage);
 			}
 		}
 		ack.acknowledge();

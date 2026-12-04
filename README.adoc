@@ -171,7 +171,7 @@ image::doc/image/老寇IoT云平台业务架构图.png[架构图,align=center]
 |Spring Cloud Alibaba Plus   |2026.0.0.0
 |Spring Boot Admin           |4.1.4
 |Jackson                     |3.3.0
-|Mybatis Plus                |3.5.18.1
+|Mybatis Plus                |3.5.19
 |Nacos                       |3.3.0
 |gRPC                        |1.84.0
 |Redis                       |8.10.1
