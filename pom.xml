@@ -137,7 +137,7 @@
     <!-- spring-ai版本 -->
     <spring-ai.version>2.1.0</spring-ai.version>
     <!-- springdoc-openapi版本 -->
-    <springdoc-openapi.version>3.2.0</springdoc-openapi.version>
+    <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
     <!-- testcontainers版本 -->
     <testcontainers.version>2.0.5</testcontainers.version>
     <!-- mybatis-plus版本 -->
