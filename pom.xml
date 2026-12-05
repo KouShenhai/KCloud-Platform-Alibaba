@@ -111,7 +111,7 @@
     <!-- spring-javaformat-checkstyle版本 -->
     <spring-javaformat-checkstyle.version>0.0.48</spring-javaformat-checkstyle.version>
     <!-- protobuf-maven-plugin版本 -->
-    <protobuf-maven-plugin.version>5.1.12</protobuf-maven-plugin.version>
+    <protobuf-maven-plugin.version>5.1.13</protobuf-maven-plugin.version>
     <!-- central-publishing-maven-plugin版本 -->
     <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
     <!-- maven-source-plugin版本 -->
@@ -165,7 +165,7 @@
     <!-- postgresql版本 -->
     <postgresql.version>42.7.14</postgresql.version>
     <!-- spring-boot-admin版本 -->
-    <spring-boot-admin.version>4.1.5</spring-boot-admin.version>
+    <spring-boot-admin.version>4.1.6</spring-boot-admin.version>
     <!-- jsoup版本 -->
     <jsoup.version>1.24.1</jsoup.version>
     <!-- jasypt版本 -->
