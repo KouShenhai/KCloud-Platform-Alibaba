@@ -17,7 +17,6 @@
 
 package org.laokou.iot.session.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pulsar.spring.core.PulsarTemplate;
@@ -59,21 +58,17 @@ public class SessionOpenCmdExe {
 	}
 
 	public void executeVoid(SessionOpenCmd cmd) {
-		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			SessionA sessionA = SessionDomainFactory.createSessionA()
-				.create(SessionConvertor.toEntity(cmd.getId(), State.OPEN), OperateType.OPEN);
+		SessionA sessionA = SessionDomainFactory.createSessionA()
+			.create(SessionConvertor.toEntity(cmd.getId(), State.OPEN), OperateType.OPEN);
+
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
 			// 校验参数
 			sessionA.checkSessionParam();
-			transactionalUtils.executeInTransaction(() -> sessionDomainService.updateSessionState(sessionA),
-					"更新会话状态【开启】");
-			pulsarTemplate.sendAsync(
-					PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.OPEN_SESSION_MESSAGE_TOPIC),
-					ForyFactory.INSTANCE.serialize(new OpenSessionEvent(cmd.getId())));
-		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
+			sessionDomainService.updateSessionState(sessionA);
+		}, "更新会话状态【开启】");
+		pulsarTemplate.sendAsync(
+				PulsarUtils.getSessionTopic(UserUtils.getTenantCode(), MqTopic.OPEN_SESSION_MESSAGE_TOPIC),
+				ForyFactory.INSTANCE.serialize(new OpenSessionEvent(cmd.getId())));
 	}
 
 }

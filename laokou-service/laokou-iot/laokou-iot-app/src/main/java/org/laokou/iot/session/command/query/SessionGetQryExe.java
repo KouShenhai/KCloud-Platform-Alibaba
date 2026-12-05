@@ -48,7 +48,7 @@ public class SessionGetQryExe {
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

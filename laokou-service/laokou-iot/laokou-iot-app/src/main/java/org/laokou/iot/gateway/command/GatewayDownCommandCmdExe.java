@@ -117,7 +117,7 @@ public class GatewayDownCommandCmdExe {
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

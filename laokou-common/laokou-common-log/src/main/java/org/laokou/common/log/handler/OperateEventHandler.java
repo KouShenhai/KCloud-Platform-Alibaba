@@ -57,7 +57,7 @@ public class OperateEventHandler {
 		}
 		finally {
 			acknowledgment.acknowledge();
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

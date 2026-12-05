@@ -45,8 +45,11 @@ public class RoleModifyAuthorityCmdExe {
 	public void executeVoid(RoleModifyAuthorityCmd cmd) throws InterruptedException {
 		RoleA roleA = RoleDomainFactory.createRoleA()
 			.create(RoleConvertor.toEntity(cmd.getCo()), OperateType.MODIFY_AUTHORITY);
-		roleA.checkRoleParam();
-		transactionalUtils.executeInTransaction(() -> roleDomainService.updateAuthorityRole(roleA), "更新角色权限");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			roleA.checkRoleParam();
+			roleDomainService.updateAuthorityRole(roleA);
+		}, "更新角色权限");
 	}
 
 }

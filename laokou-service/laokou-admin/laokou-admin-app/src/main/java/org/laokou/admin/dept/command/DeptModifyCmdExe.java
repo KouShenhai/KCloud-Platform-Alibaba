@@ -43,9 +43,11 @@ public class DeptModifyCmdExe {
 	@CommandLog
 	public void executeVoid(DeptModifyCmd cmd) {
 		DeptA deptA = DeptDomainFactory.createDeptA().create(DeptConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		deptA.checkDeptParam();
-		transactionalUtils.executeInTransaction(() -> deptDomainService.updateDept(deptA), "更新部门");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			deptA.checkDeptParam();
+			deptDomainService.updateDept(deptA);
+		}, "更新部门");
 	}
 
 }

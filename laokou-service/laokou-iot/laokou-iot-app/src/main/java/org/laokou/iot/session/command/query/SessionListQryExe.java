@@ -24,7 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.i18n.dto.Result;
 import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.session.convertor.SessionConvertor;
-import org.laokou.iot.session.dto.SessionListQry;
 import org.laokou.iot.session.dto.clientobject.SessionCO;
 import org.laokou.iot.session.gatewayimpl.database.SessionMapper;
 import org.laokou.iot.session.gatewayimpl.database.dataobject.SessionDO;
@@ -44,7 +43,7 @@ public class SessionListQryExe {
 
 	private final SessionMapper sessionMapper;
 
-	public Result<List<SessionCO>> execute(SessionListQry qry) {
+	public Result<List<SessionCO>> execute() {
 		try {
 			DynamicDataSourceContextHolder.push(DSConstants.IOT);
 			List<SessionDO> list = sessionMapper
@@ -56,7 +55,7 @@ public class SessionListQryExe {
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

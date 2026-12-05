@@ -74,7 +74,7 @@ public class DevicePropertySaveCmdExe {
 			log.error("保存设备历史属性失败，错误信息：{}", ex.getMessage(), ex);
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

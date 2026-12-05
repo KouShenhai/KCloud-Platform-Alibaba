@@ -52,7 +52,7 @@ public class OssLogPageQryExe {
 			return Result.ok(Page.create(OssLogConvertor.toClientObjects(list), total));
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

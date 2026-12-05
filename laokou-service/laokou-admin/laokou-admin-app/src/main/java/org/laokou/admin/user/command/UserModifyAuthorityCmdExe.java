@@ -43,9 +43,11 @@ public class UserModifyAuthorityCmdExe {
 	public void executeVoid(UserModifyAuthorityCmd cmd) throws Exception {
 		UserA userA = UserDomainFactory.createUserA()
 			.create(UserConvertor.toEntity(cmd.getCo()), OperateType.MODIFY_AUTHORITY);
-		// 校验用户参数
-		userA.checkUserParam();
-		transactionalUtils.executeInTransaction(() -> userDomainService.updateAuthorityUser(userA), "更新用户权限");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验用户参数
+			userA.checkUserParam();
+			userDomainService.updateAuthorityUser(userA);
+		}, "更新用户权限");
 	}
 
 }

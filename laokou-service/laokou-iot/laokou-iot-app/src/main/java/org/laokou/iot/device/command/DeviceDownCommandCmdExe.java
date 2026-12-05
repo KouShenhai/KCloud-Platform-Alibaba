@@ -82,7 +82,7 @@ public class DeviceDownCommandCmdExe {
 			}
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 		GatewayDownCommandCmd gatewayDownCommandCmd = new GatewayDownCommandCmd();
 		gatewayDownCommandCmd.setGatewayId(gatewayId);

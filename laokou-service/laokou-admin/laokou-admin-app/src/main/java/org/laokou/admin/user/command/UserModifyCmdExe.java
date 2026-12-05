@@ -46,9 +46,11 @@ public class UserModifyCmdExe {
 	@CommandLog
 	public void executeVoid(UserModifyCmd cmd) throws Exception {
 		UserA userA = UserDomainFactory.createUserA().create(UserConvertor.toEntity(cmd.getCo()), OperateType.MODIFY);
-		// 校验用户参数
-		userA.checkUserParam();
-		transactionalUtils.executeInTransaction(() -> userDomainService.updateUser(userA.encryptByUpdate()), "更新用户");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验用户参数
+			userA.checkUserParam();
+			userDomainService.updateUser(userA.encryptByUpdate());
+		}, "更新用户");
 	}
 
 }

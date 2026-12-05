@@ -47,7 +47,7 @@ public class OssLogGatewayImpl implements OssLogGateway {
 			return ObjectUtils.isNotNull(ossLogDO) ? ossLogDO.getUrl() : "https://yrsh.f2z.cn/zZapbE";
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

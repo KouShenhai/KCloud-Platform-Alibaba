@@ -21,7 +21,6 @@ import org.laokou.common.i18n.dto.Page;
 import org.laokou.common.i18n.dto.Result;
 import org.laokou.iot.session.dto.SessionCloseCmd;
 import org.laokou.iot.session.dto.SessionGetQry;
-import org.laokou.iot.session.dto.SessionListQry;
 import org.laokou.iot.session.dto.SessionModifyCmd;
 import org.laokou.iot.session.dto.SessionOpenCmd;
 import org.laokou.iot.session.dto.SessionPageQry;
@@ -50,7 +49,7 @@ public interface SessionsServiceI {
 
 	Result<Page<SessionCO>> pageSession(SessionPageQry qry);
 
-	Result<List<SessionCO>> listSession(SessionListQry qry);
+	Result<List<SessionCO>> listSession();
 
 	Result<SessionCO> getSessionById(SessionGetQry qry);
 

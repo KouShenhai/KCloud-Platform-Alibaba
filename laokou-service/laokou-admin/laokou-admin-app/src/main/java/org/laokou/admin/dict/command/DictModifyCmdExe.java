@@ -43,9 +43,11 @@ public class DictModifyCmdExe {
 	@CommandLog
 	public void executeVoid(DictModifyCmd cmd) {
 		DictA dictA = DictDomainFactory.createDictA().create(DictConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		dictA.checkDictParam();
-		transactionalUtils.executeInTransaction(() -> dictDomainService.updateDict(dictA), "更新字典");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			dictA.checkDictParam();
+			dictDomainService.updateDict(dictA);
+		}, "更新字典");
 	}
 
 }
