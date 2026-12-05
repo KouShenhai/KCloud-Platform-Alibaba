@@ -97,7 +97,7 @@
     <!-- native-maven-plugin版本 -->
     <native-maven-plugin.version>1.1.1</native-maven-plugin.version>
     <!-- versions-maven-plugin版本 -->
-    <native-maven-plugin.version>1.1.20</native-maven-plugin.version>
+    <native-maven-plugin.version>1.1.18</native-maven-plugin.version>
     <!--versions-maven-plugin版本-->
     <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
     <!-- spring-javaformat-maven-plugin版本 -->
