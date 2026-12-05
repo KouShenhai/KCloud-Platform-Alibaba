@@ -163,7 +163,7 @@
     <!-- lombok版本 -->
     <lombok.version>1.18.48</lombok.version>
     <!-- postgresql版本 -->
-    <postgresql.version>42.7.14</postgresql.version>
+    <postgresql.version>42.7.15</postgresql.version>
     <!-- spring-boot-admin版本 -->
     <spring-boot-admin.version>4.1.6</spring-boot-admin.version>
     <!-- jsoup版本 -->
