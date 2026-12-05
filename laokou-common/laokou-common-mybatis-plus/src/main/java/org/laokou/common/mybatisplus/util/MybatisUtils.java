@@ -17,8 +17,6 @@
 
 package org.laokou.common.mybatisplus.util;
 
-import com.baomidou.dynamic.datasource.enums.DdConstants;
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,132 +24,124 @@ import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.laokou.common.core.util.CollectionExtUtils;
-import org.laokou.common.i18n.common.exception.SystemException;
+import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.mybatisplus.mapper.CrudMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
 /**
- * @author why
  * @author laokou
  */
 @Slf4j
-@RequiredArgsConstructor
 @Component
+@RequiredArgsConstructor
 public class MybatisUtils {
 
-	private static final int DEFAULT_PARTITION_SIZE = 100000;
-
-	private static final int DEFAULT_BATCH_SIZE = 10000;
+	private static final int DEFAULT_FLUSH_SIZE = 5000;
 
 	private final SqlSessionFactory sqlSessionFactory;
 
-	public <DO, MAPPER extends CrudMapper<?, ?, DO>> void batch(List<DO> dataList, int partitionSize, int batchSize,
-			int timeout, Class<MAPPER> clazz, BiConsumer<MAPPER, DO> consumer, ExecutorService virtualTaskExecutor) {
-		batch(dataList, partitionSize, batchSize, timeout, clazz, DdConstants.MASTER, consumer, virtualTaskExecutor);
-	}
-
-	public <DO, MAPPER extends CrudMapper<?, ?, DO>> void batch(List<DO> dataList, Class<MAPPER> clazz,
-			BiConsumer<MAPPER, DO> consumer, ExecutorService virtualTaskExecutor) {
-		batch(dataList, DEFAULT_PARTITION_SIZE, DEFAULT_BATCH_SIZE, 180, clazz, DdConstants.MASTER, consumer,
-				virtualTaskExecutor);
-	}
-
-	public <DO, MAPPER extends CrudMapper<?, ?, DO>> void batch(List<DO> dataList, Class<MAPPER> clazz, String ds,
-			BiConsumer<MAPPER, DO> consumer, ExecutorService virtualTaskExecutor) {
-		batch(dataList, DEFAULT_PARTITION_SIZE, DEFAULT_BATCH_SIZE, 180, clazz, ds, consumer, virtualTaskExecutor);
+	/**
+	 * 批量写入结果，便于调用方对失败分片做重试或告警.
+	 */
+	public record BatchResult<DO>(int successCount, List<List<DO>> failedShards) {
+		public boolean hasFailures() {
+			return !failedShards.isEmpty();
+		}
 	}
 
 	/**
-	 * 批量新增.
-	 * @param dataList 集合
-	 * @param partitionSize 分组大小
-	 * @param clazz 类型
-	 * @param <DO> 泛型
-	 * @param <MAPPER> mapper泛型
-	 * @param consumer 函数
-	 * @param ds 数据源名称
-	 * @param timeout 超时时间
-	 * @param batchSize 批次大小
+	 * 大数据量并发分片批量写入（分片级事务 + 并发限流）.
+	 * @param dataList 数据集合（建议上游按批传入，如每次 5~10 万条，避免内存撑爆）
+	 * @param partitionSize 每个事务提交的条数（建议 2000~5000）
+	 * @param maxConcurrency 最大并发数（建议 4~8，严禁超过连接池上限）
+	 * @param clazz Mapper 类型
+	 * @param consumer 执行函数（建议底层 SQL 具备幂等性）
+	 * @param virtualTaskExecutor 虚拟线程执行器
 	 */
-	public <DO, MAPPER extends CrudMapper<?, ?, DO>> void batch(List<DO> dataList, int partitionSize, int batchSize,
-			int timeout, Class<MAPPER> clazz, String ds, BiConsumer<MAPPER, DO> consumer,
+	public <DO, MAPPER extends CrudMapper<?, ?, DO>> BatchResult<DO> batch(List<DO> dataList, int partitionSize,
+			int maxConcurrency, Class<MAPPER> clazz, BiConsumer<MAPPER, DO> consumer,
 			ExecutorService virtualTaskExecutor) {
-		if (CollectionExtUtils.isNotEmpty(dataList)) {
-			// 数据分组
-			List<List<DO>> partition = Lists.partition(dataList, partitionSize);
-			AtomicBoolean rollback = new AtomicBoolean(false);
-			CyclicBarrier cyclicBarrier = new CyclicBarrier(partition.size());
-			try {
-				// 虚拟线程
-				List<Callable<Boolean>> futures = partition.stream().map(item -> (Callable<Boolean>) () -> {
-					handleBatch(timeout, batchSize, item, clazz, consumer, rollback, ds, cyclicBarrier);
-					return true;
-				}).toList();
-				// 执行任务
-				virtualTaskExecutor.invokeAll(futures);
-				if (rollback.get()) {
-					throw new SystemException("S_DS_TransactionRolledBack", "事务已回滚");
-				}
-			}
-			catch (InterruptedException ex) {
-				Thread.currentThread().interrupt();
-				log.error("SQL执行失败，错误信息：{}", ex.getMessage(), ex);
-				throw new SystemException("S_DS_UnKnowError", ex.getMessage(), ex);
-			}
+
+		if (CollectionExtUtils.isEmpty(dataList)) {
+			return new BatchResult<>(0, Collections.emptyList());
 		}
+		if (partitionSize <= 0 || maxConcurrency <= 0) {
+			throw new IllegalArgumentException("partitionSize 和 maxConcurrency 必须大于 0");
+		}
+
+		List<List<DO>> partitions = Lists.partition(dataList, partitionSize);
+		Semaphore semaphore = new Semaphore(maxConcurrency);
+		AtomicInteger successCount = new AtomicInteger(0);
+		List<List<DO>> failedShards = Collections.synchronizedList(new ArrayList<>());
+
+		// 如果项目用了 DynamicDataSource / 多租户 ThreadLocal，在此处先获取主线程上下文
+		// String dsKey = DynamicDataSourceContextHolder.peek();
+
+		List<Callable<Void>> tasks = partitions.stream().map(shard -> (Callable<Void>) () -> {
+			semaphore.acquire();
+			try {
+				// 恢复子线程上下文：DynamicDataSourceContextHolder.push(dsKey);
+				executeShard(shard, clazz, consumer);
+				successCount.addAndGet(shard.size());
+			}
+			catch (Throwable ex) {
+				log.error("分片批量写入失败，分片大小：{}，错误信息：{}", shard.size(), ex.getMessage(), ex);
+				failedShards.add(shard);
+			}
+			finally {
+				// 清理子线程上下文：DynamicDataSourceContextHolder.poll();
+				semaphore.release();
+			}
+			return null;
+		}).toList();
+
+		try {
+			virtualTaskExecutor.invokeAll(tasks);
+		}
+		catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			log.error("批量写入任务被中断：{}", ex.getMessage(), ex);
+			throw new BizException("B_DS_ExecuteFailed", "批量写入任务被中断", ex);
+		}
+
+		return new BatchResult<>(successCount.get(), failedShards);
 	}
 
-	private <DO, MAPPER extends CrudMapper<?, ?, DO>> void handleBatch(int timeout, int batchSize, List<DO> item,
-			Class<MAPPER> clazz, BiConsumer<MAPPER, DO> consumer, AtomicBoolean rollback, String ds,
-			CyclicBarrier cyclicBarrier) {
-		try {
-			DynamicDataSourceContextHolder.push(ds);
-			SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH, false);
-			MAPPER mapper = sqlSession.getMapper(clazz);
+	private <DO, MAPPER extends CrudMapper<?, ?, DO>> void executeShard(List<DO> shard, Class<MAPPER> clazz,
+			BiConsumer<MAPPER, DO> consumer) {
+		try (SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH, false)) {
 			try {
-				int size = item.size();
+				MAPPER mapper = sqlSession.getMapper(clazz);
+				int size = shard.size();
 				for (int i = 0; i < size; i++) {
-					consumer.accept(mapper, item.get(i));
-					if (i % batchSize == 0 || i == size - 1) {
-						// 刷入批处理
+					consumer.accept(mapper, shard.get(i));
+					// 分批刷盘并清缓存，避免 OOM 与单次 packet 过大
+					if ((i + 1) % DEFAULT_FLUSH_SIZE == 0 || i == size - 1) {
 						sqlSession.flushStatements();
-						// 清理缓存防止 OOM
 						sqlSession.clearCache();
 					}
 				}
-				// 阻塞线程
-				cyclicBarrier.await(timeout, TimeUnit.SECONDS);
-				// 提交事务
 				sqlSession.commit();
 			}
-			catch (Exception e) {
-				handleException(rollback, e, cyclicBarrier);
-			}
-			finally {
-				if (rollback.get()) {
+			catch (Throwable ex) {
+				try {
 					sqlSession.rollback();
 				}
-				sqlSession.close();
+				catch (Throwable rollbackEx) {
+					ex.addSuppressed(rollbackEx);
+				}
+				throw ex;
 			}
 		}
-		finally {
-			DynamicDataSourceContextHolder.clear();
-		}
-	}
-
-	private void handleException(AtomicBoolean rollback, Exception e, CyclicBarrier cyclicBarrier) {
-		// 回滚标识
-		rollback.set(true);
-		log.error("批量插入数据异常，已设置回滚标识，错误信息：{}", e.getMessage(), e);
-		cyclicBarrier.reset();
 	}
 
 }

@@ -49,7 +49,7 @@ public class ProductCategoryTreeListQryExe {
 			return Result.ok(productCategory.getChildren());
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

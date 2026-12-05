@@ -47,18 +47,23 @@ public class UserGetQryExe {
 	private final OssLogMapper adminOssLogMapper;
 
 	public Result<UserCO> execute(UserGetQry qry) throws Exception {
+		UserCO userCO = UserConvertor.toClientObject(userMapper.selectById(qry.getId()));
+		userCO.setRoleIds(userRoleMapper.selectRoleIdsByUserId(qry.getId()));
+		userCO.setAvatarUrl(getAvatarUrl(userCO.getAvatar()));
+		return Result.ok(userCO);
+	}
+
+	private String getAvatarUrl(Long avatar) {
 		try {
-			UserCO userCO = UserConvertor.toClientObject(userMapper.selectById(qry.getId()));
-			userCO.setRoleIds(userRoleMapper.selectRoleIdsByUserId(qry.getId()));
 			DynamicDataSourceContextHolder.push(DSConstants.DOMAIN);
-			OssLogDO ossLogDO = adminOssLogMapper.selectById(userCO.getAvatar());
+			OssLogDO ossLogDO = adminOssLogMapper.selectById(avatar);
 			if (ObjectUtils.isNotNull(ossLogDO)) {
-				userCO.setAvatarUrl(ossLogDO.getUrl());
+				return ossLogDO.getUrl();
 			}
-			return Result.ok(userCO);
+			return null;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

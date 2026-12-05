@@ -55,7 +55,7 @@ public class LoginLogExportCmdExe {
 			throw new RuntimeException(e);
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

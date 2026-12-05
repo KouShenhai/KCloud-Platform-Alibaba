@@ -59,6 +59,7 @@ export default () => {
 			onOk: async () => {
 				rebootGatewayCommand({
 					gatewayId: record?.id,
+					execMode: 'async',
 					command: 'reboot_gateway',
 				}, rebootRequestId).then(res => {
 					// @ts-ignore

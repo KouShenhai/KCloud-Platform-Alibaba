@@ -20,6 +20,7 @@ package org.laokou.iot.device.command.query;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.laokou.common.context.util.UserUtils;
 import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.i18n.dto.Result;
@@ -61,11 +62,11 @@ public class DevicePropertiesGetQryExe {
 			}
 			String devicePropertiesKey = RedisKeyUtils.getDevicePropertiesKey(UserUtils.getTenantCode(),
 					deviceDO.getSn());
-			DefaultRedisScript<List> script = new DefaultRedisScript<>(
+			DefaultRedisScript<@NonNull List> script = new DefaultRedisScript<>(
 					"return redis.call('HMGET', KEYS[1], 'timestamp', 'data')", List.class);
 			List<?> values = redisUtils.redisTemplate().execute(script, List.of(devicePropertiesKey));
-			Object ts = (values != null && !values.isEmpty()) ? values.getFirst() : null;
-			Object data = (values != null && values.size() > 1) ? values.get(1) : null;
+			Object ts = !values.isEmpty() ? values.getFirst() : null;
+			Object data = values.size() > 1 ? values.get(1) : null;
 			return Result.ok(DeviceConvertor.toClientObject(deviceDO, ts, data));
 		}
 		catch (Exception ex) {
@@ -73,7 +74,7 @@ public class DevicePropertiesGetQryExe {
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

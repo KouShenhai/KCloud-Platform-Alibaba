@@ -56,7 +56,7 @@ public class GatewayCommandPageQryExe {
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

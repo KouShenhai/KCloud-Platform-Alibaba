@@ -373,6 +373,7 @@ declare namespace API {
 		gatewayId?: number;
 		deviceId?: number;
 		command?: string;
+		execMode?: string;
 		param?: Record<string, any>;
 	};
 

@@ -50,7 +50,7 @@ public class ThingModelGetQryExe {
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

@@ -56,7 +56,7 @@ public class NoticeLogExportCmdExe {
 			throw new RuntimeException(e);
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

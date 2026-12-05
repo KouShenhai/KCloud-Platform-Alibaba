@@ -70,31 +70,25 @@ class MybatisUtilsTest {
 
 	@Test
 	void test_mybatisPlus() {
-		Assertions.assertThat(testUserMapper).isNotNull();
-		Assertions.assertThat(mybatisUtils).isNotNull();
 		Assertions.assertThatNoException().isThrownBy(testUserMapper::deleteAllUser);
 		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO(), getTestUser1DO()), TestUserMapper.class,
-					TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
+			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO(), getTestUser1DO()), 100, 8,
+					TestUserMapper.class, TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
 		List<TestUserDO> list = testUserMapper.selectList(Wrappers.emptyWrapper());
 		Assertions.assertThat(list.size()).isEqualTo(2);
 		Assertions.assertThat(list.stream().map(TestUserDO::getName).anyMatch("张三"::equals)).isTrue();
 		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
+		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
+		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
 		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), TestUserMapper.class, "master",
+			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 180, TestUserMapper.class,
 					TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
 		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
 		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 100, 180, TestUserMapper.class,
-					"master", TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
-		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
-		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));
-		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(1);
-		Assertions.assertThatNoException()
-			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 100, 180, TestUserMapper.class,
+			.isThrownBy(() -> mybatisUtils.batch(List.of(getTestUserDO()), 1000, 180, TestUserMapper.class,
 					TestUserMapper::insert, ThreadUtils.newVirtualTaskExecutor()));
 		Assertions.assertThat(testUserMapper.selectObjectCount(new PageQuery())).isEqualTo(2);
 		Assertions.assertThatNoException().isThrownBy(() -> testUserMapper.deleteTestUser(List.of(8L)));

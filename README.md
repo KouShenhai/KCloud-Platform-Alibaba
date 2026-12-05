@@ -160,7 +160,7 @@ KCloud-Platform-IoT（老寇IoT云平台）是一个企业级单体架构和微�
 | Spring Cloud Alibaba Plus |  2026.0.0.0  |
 |     Spring Boot Admin     |    4.1.4     |
 |          Jackson          |    3.3.0     |
-|       Mybatis Plus        |   3.5.18.1   |
+|       Mybatis Plus        |    3.5.19    |
 |           Nacos           |    3.3.0     |
 |           gRPC            |    1.84.0    |
 |           Redis           |    8.10.1    |

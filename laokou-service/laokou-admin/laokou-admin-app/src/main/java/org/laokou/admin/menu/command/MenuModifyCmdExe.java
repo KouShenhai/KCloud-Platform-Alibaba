@@ -43,9 +43,11 @@ public class MenuModifyCmdExe {
 	@CommandLog
 	public void executeVoid(MenuModifyCmd cmd) {
 		MenuA menuA = MenuDomainFactory.createMenuA().create(MenuConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		menuA.checkMenuParam();
-		transactionalUtils.executeInTransaction(() -> menuDomainService.updateMenu(menuA), "更新菜单");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			menuA.checkMenuParam();
+			menuDomainService.updateMenu(menuA);
+		}, "更新菜单");
 	}
 
 }

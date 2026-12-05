@@ -43,9 +43,11 @@ public class DictItemSaveCmdExe {
 	@CommandLog
 	public void executeVoid(DictItemSaveCmd cmd) {
 		DictItemA dictItemA = DictItemDomainFactory.createDictItemA().create(DictItemConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		dictItemA.checkDictItemParam();
-		transactionalUtils.executeInTransaction(() -> dictItemDomainService.createDictItem(dictItemA), "创建字典项");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			dictItemA.checkDictItemParam();
+			dictItemDomainService.createDictItem(dictItemA);
+		}, "创建字典项");
 	}
 
 }

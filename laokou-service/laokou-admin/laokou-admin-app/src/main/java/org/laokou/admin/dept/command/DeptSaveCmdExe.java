@@ -43,9 +43,11 @@ public class DeptSaveCmdExe {
 	@CommandLog
 	public void executeVoid(DeptSaveCmd cmd) {
 		DeptA deptA = DeptDomainFactory.createDeptA().create(DeptConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		deptA.checkDeptParam();
-		transactionalUtils.executeInTransaction(() -> deptDomainService.createDept(deptA), "创建部门");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			deptA.checkDeptParam();
+			deptDomainService.createDept(deptA);
+		}, "创建部门");
 	}
 
 }

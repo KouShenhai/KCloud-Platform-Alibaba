@@ -44,8 +44,11 @@ public class RoleSaveCmdExe {
 	@CommandLog
 	public void executeVoid(RoleSaveCmd cmd) {
 		RoleA roleA = RoleDomainFactory.createRoleA().create(RoleConvertor.toEntity(cmd.getCo()), OperateType.SAVE);
-		roleA.checkRoleParam();
-		transactionalUtils.executeInTransaction(() -> roleDomainService.createRole(roleA), "创建角色");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			roleA.checkRoleParam();
+			roleDomainService.createRole(roleA);
+		}, "创建角色");
 	}
 
 }

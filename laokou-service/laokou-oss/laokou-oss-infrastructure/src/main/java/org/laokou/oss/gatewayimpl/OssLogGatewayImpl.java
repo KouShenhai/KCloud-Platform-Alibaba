@@ -54,7 +54,7 @@ public class OssLogGatewayImpl implements OssLogGateway {
 			return ObjectUtils.isNotNull(ossLogDO) ? OssConvertor.toValueObject(ossLogDO) : null;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

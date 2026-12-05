@@ -21,11 +21,13 @@ import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.laokou.common.context.util.UserUtils;
+import org.laokou.common.core.util.CollectionExtUtils;
 import org.laokou.common.core.util.ForyJsonUtils;
 import org.laokou.common.domain.annotation.CommandLog;
+import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.i18n.common.exception.GlobalException;
-import org.laokou.common.i18n.util.ObjectUtils;
 import org.laokou.common.i18n.util.RedisKeyUtils;
 import org.laokou.common.mqtt.client.GatewayCommandFutureManager;
 import org.laokou.common.mqtt.client.MqttClientManager;
@@ -45,9 +47,11 @@ import org.laokou.iot.gateway.factory.GatewayDomainFactory;
 import org.laokou.iot.gateway.gatewayimpl.database.GatewayMapper;
 import org.laokou.iot.gateway.gatewayimpl.database.dataobject.GatewayDO;
 import org.laokou.iot.gateway.model.GatewayCommandA;
+import org.laokou.iot.gateway.model.enums.ExecMode;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -87,58 +91,33 @@ public class GatewayDownCommandCmdExe {
 			throws ExecutionException, InterruptedException, TimeoutException {
 		try {
 			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			GatewayDO gatewayDO = gatewayMapper.selectById(cmd.getGatewayId());
-			DeviceDO deviceDO = ObjectUtils.isNotNull(cmd.getDeviceId()) ? deviceMapper.selectById(cmd.getDeviceId())
-					: null;
+			GatewayDO gatewayDO = getGateway(cmd.getGatewayId());
+			DeviceDO deviceDO = getDevice(cmd.getDeviceId());
 			GatewayCommandA gatewayCommandA = GatewayDomainFactory.createGatewayCommandA()
 				.create(GatewayConvertor.toEntity(gatewayDO, deviceDO, cmd.getCommand(), cmd.getParam(),
 						springMqttClientProperties));
 			// 校验类型
 			gatewayCommandA.checkCommand();
-			if (isGatewayOffline(gatewayCommandA)) {
+			// 判断网关状态
+			if (isGatewayOffline(gatewayDO.getSn())) {
 				return CompletableFuture.completedFuture(new GatewayCommandReplyCO(null, "网关已离线"))
 					.whenCompleteAsync((_, _) -> createGatewayCommand(new UpCommandReplyGatewayMessage(),
 							gatewayCommandA, "网关已离线"));
 			}
-			Long commandId = gatewayCommandA.getId();
-			CompletableFuture<UpCommandReplyGatewayMessage> future = gatewayCommandFutureManager
-				.put(gatewayCommandA.getId(), new CompletableFuture<>())
-				.completeOnTimeout(GatewayConvertor.toMessage(),
-						springMqttClientProperties.getCommandReplyTimeoutSeconds(), TimeUnit.SECONDS)
-				.whenComplete((_, _) -> gatewayCommandFutureManager.remove(commandId));
-			// 发布 MQTT 消息
-			return CompletableFuture.runAsync(
-					() -> mqttClientManager.publish(gatewayDO.getSessionId(),
-							gatewayCommandA.getGatewayCommandE().getTopic(),
-							MqttForyFactory.INSTANCE.serialize(GatewayConvertor.toMessage(gatewayCommandA,
-									springMqttClientProperties, cmd.getParam())),
-							MqttQoS.AT_LEAST_ONCE),
-					virtualThreadExecutor)
-				.whenComplete((_, err) -> {
-					if (err != null) {
-						future.completeExceptionally(err);
-					}
-				})
-				.whenCompleteAsync((_, err) -> {
-					if (err != null) {
-						createGatewayCommand(new UpCommandReplyGatewayMessage(), gatewayCommandA,
-								err.getCause().getMessage());
-					}
-				}, virtualThreadExecutor)
-				.thenCompose(_ -> future)
-				.whenCompleteAsync((reply, _) -> createGatewayCommand(reply, gatewayCommandA, null),
-						virtualThreadExecutor)
-				.thenApply(reply -> new GatewayCommandReplyCO(reply.getPayload(), reply.getMessage()));
+			return switch (ExecMode.getByCode(cmd.getExecMode())) {
+				case SYNC -> doDown(gatewayCommandA, gatewayDO, cmd);
+				case ASYNC -> doAsyncDown();
+			};
 		}
 		catch (GlobalException gex) {
 			throw gex;
 		}
 		catch (Exception ex) {
-			log.error("下发重启网关指令失败，错误信息：{}", ex.getMessage(), ex);
+			log.error("下发网关指令失败，错误信息：{}", ex.getMessage(), ex);
 			throw ex;
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 
@@ -150,19 +129,77 @@ public class GatewayDownCommandCmdExe {
 	}
 
 	@SuppressWarnings({ "rawtypes" })
-	private boolean isGatewayOffline(GatewayCommandA gatewayCommandA) {
-		String gatewayPropertiesKey = RedisKeyUtils.getGatewayPropertiesKey(UserUtils.getTenantCode(),
-				gatewayCommandA.getGatewayCommandE().getGatewaySn());
-		DefaultRedisScript<List> script = new DefaultRedisScript<>(
+	private boolean isGatewayOffline(String gatewaySn) {
+		String gatewayPropertiesKey = RedisKeyUtils.getGatewayPropertiesKey(UserUtils.getTenantCode(), gatewaySn);
+		DefaultRedisScript<@NonNull List> script = new DefaultRedisScript<>(
 				"return redis.call('HMGET', KEYS[1], 'timestamp', 'data')", List.class);
 		List<?> values = redisUtils.redisTemplate().execute(script, List.of(gatewayPropertiesKey));
-		if (values.getFirst() instanceof String str1 && values.get(1) instanceof String str2) {
-			Map<String, Object> map = ForyJsonUtils.toBean(str2, Map.class);
+		if (CollectionExtUtils.isNotEmpty(values) && values.getFirst() instanceof String str1
+				&& values.get(1) instanceof String str2) {
+			Map map = ForyJsonUtils.toBean(str2, Map.class);
 			long timestamp = Long.parseLong(str1);
 			long interval = (long) map.get("interval");
 			return System.currentTimeMillis() > timestamp + interval * 1000L;
 		}
 		return true;
+	}
+
+	private GatewayDO getGateway(Long gatewayId) {
+		if (gatewayId == null) {
+			throw new BizException("B_Gateway_IdIsNull", "网关ID不能为空");
+		}
+		GatewayDO gatewayDO = gatewayMapper.selectById(gatewayId);
+		if (gatewayDO == null) {
+			throw new BizException("B_Gateway_NotFound", "网关不存在");
+		}
+		return gatewayDO;
+	}
+
+	private DeviceDO getDevice(Long deviceId) {
+		if (deviceId == null) {
+			return null;
+		}
+		DeviceDO deviceDO = deviceMapper.selectById(deviceId);
+		if (deviceDO == null) {
+			throw new BizException("B_Device_NotFound", "设备不存在");
+		}
+		return deviceDO;
+	}
+
+	private CompletableFuture<GatewayCommandReplyCO> doAsyncDown() {
+		return CompletableFuture.completedFuture(new GatewayCommandReplyCO(Collections.emptyMap(), "指令已下发"));
+	}
+
+	private CompletableFuture<GatewayCommandReplyCO> doDown(GatewayCommandA gatewayCommandA, GatewayDO gatewayDO,
+			GatewayDownCommandCmd cmd) {
+		// 监听回复指令
+		CompletableFuture<UpCommandReplyGatewayMessage> future = gatewayCommandFutureManager
+			.put(gatewayCommandA.getId(), new CompletableFuture<>())
+			.completeOnTimeout(GatewayConvertor.toMessage(), springMqttClientProperties.getCommandReplyTimeoutSeconds(),
+					TimeUnit.SECONDS)
+			.whenComplete((_, _) -> gatewayCommandFutureManager.remove(gatewayCommandA.getId()));
+		// 发布 MQTT 消息
+		return CompletableFuture.runAsync(() -> mqttClientManager.publish(gatewayDO.getSessionId(),
+				gatewayCommandA.getGatewayCommandE().getTopic(),
+				MqttForyFactory.INSTANCE
+					.serialize(GatewayConvertor.toMessage(gatewayCommandA, springMqttClientProperties, cmd)),
+				MqttQoS.AT_LEAST_ONCE), virtualThreadExecutor)
+			.whenComplete((_, err) -> {
+				if (err != null) {
+					future.completeExceptionally(err);
+				}
+			})
+			.whenCompleteAsync((_, err) -> {
+				if (err != null) {
+					createGatewayCommand(new UpCommandReplyGatewayMessage(), gatewayCommandA,
+							err.getCause().getMessage());
+				}
+			}, virtualThreadExecutor)
+			.thenCompose(_ -> future)
+			.thenApplyAsync(reply -> {
+				virtualThreadExecutor.execute(() -> createGatewayCommand(reply, gatewayCommandA, null));
+				return new GatewayCommandReplyCO(reply.getPayload(), reply.getMessage());
+			}, virtualThreadExecutor);
 	}
 
 }

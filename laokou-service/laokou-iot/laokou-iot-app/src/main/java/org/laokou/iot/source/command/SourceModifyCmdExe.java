@@ -46,10 +46,11 @@ public class SourceModifyCmdExe {
 	@CommandLog
 	public void executeVoid(SourceModifyCmd cmd) {
 		SourceA sourceA = SourceDomainFactory.createSourceA().create(SourceConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		sourceA.checkSourceParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sourceDomainService.updateSource(sourceA),
-				"更新数据源");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			sourceA.checkSourceParam();
+			sourceDomainService.updateSource(sourceA);
+		}, "更新数据源");
 
 	}
 

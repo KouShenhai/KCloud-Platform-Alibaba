@@ -48,10 +48,11 @@ public class ThingModelModifyCmdExe {
 	public void executeVoid(ThingModelModifyCmd cmd) throws Exception {
 		ThingModelA thingModelA = ThingModelDomainFactory.createThingModelA()
 			.create(ThingModelConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		thingModelA.checkThingModelParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT,
-				() -> thingModelDomainService.updateThingModel(thingModelA), "更新物模型");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			thingModelA.checkThingModelParam();
+			thingModelDomainService.updateThingModel(thingModelA);
+		}, "更新物模型");
 	}
 
 }

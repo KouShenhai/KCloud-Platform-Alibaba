@@ -32,6 +32,8 @@ public class GatewayDownCommandCmd extends CommonCommand {
 
 	private Long deviceId;
 
+	private String execMode;
+
 	private String command;
 
 	private Map<String, Object> param;

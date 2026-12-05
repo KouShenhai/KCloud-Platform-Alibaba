@@ -122,4 +122,36 @@ class DiscoveryNameResolverTest {
 		Mockito.verify(discoveryClient, Mockito.times(2)).getInstances(serviceId);
 	}
 
+	@Test
+	void testRefreshWithUnchangedAndUpdatedInstances() {
+		Map<String, String> metadata = Map.of("grpc_port", "9091", "grpc_version", "v1");
+		ServiceInstance instance1 = new DefaultServiceInstance(serviceId + "-1", serviceId, "127.0.0.1", 18000, false,
+				metadata);
+		ServiceInstance instance2 = new DefaultServiceInstance(serviceId + "-2", serviceId, "127.0.0.2", 18000, false,
+				metadata);
+		Mockito.when(discoveryClient.getInstances(serviceId)).thenReturn(List.of(instance1));
+
+		resolver.start(listener);
+		resolver.refresh();
+		resolver.refresh();
+
+		// Unchanged instances should not trigger duplicate onResult calls
+		Mockito.verify(listener, Mockito.times(1)).onResult(Mockito.any());
+
+		// Instance IP changes should trigger onResult with the new address
+		Mockito.when(discoveryClient.getInstances(serviceId)).thenReturn(List.of(instance2));
+		resolver.refresh();
+
+		ArgumentCaptor<NameResolver.ResolutionResult> resultCaptor = ArgumentCaptor
+			.forClass(NameResolver.ResolutionResult.class);
+		Mockito.verify(listener, Mockito.times(2)).onResult(resultCaptor.capture());
+		List<EquivalentAddressGroup> updatedAddresses = resultCaptor.getAllValues()
+			.get(1)
+			.getAddressesOrError()
+			.getValue();
+		Assertions.assertThat(updatedAddresses).hasSize(1);
+		Assertions.assertThat(updatedAddresses.getFirst().getAddresses().getFirst().toString())
+			.contains("127.0.0.2:9091");
+	}
+
 }

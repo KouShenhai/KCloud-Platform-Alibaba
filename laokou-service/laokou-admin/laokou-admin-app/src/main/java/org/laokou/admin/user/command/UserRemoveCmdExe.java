@@ -48,9 +48,11 @@ public class UserRemoveCmdExe {
 		Long[] ids = cmd.getIds();
 		UserA userA = UserDomainFactory.createUserA()
 			.create(UserConvertor.toEntity(Arrays.asList(ids)), OperateType.REMOVE);
-		// 校验用户参数
-		userA.checkUserParam();
-		transactionalUtils.executeInTransaction(() -> userDomainService.deleteUser(ids), "删除用户");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验用户参数
+			userA.checkUserParam();
+			userDomainService.deleteUser(ids);
+		}, "删除用户");
 	}
 
 }

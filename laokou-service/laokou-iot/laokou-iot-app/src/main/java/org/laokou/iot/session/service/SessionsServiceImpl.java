@@ -31,7 +31,6 @@ import org.laokou.iot.session.command.query.SessionListQryExe;
 import org.laokou.iot.session.command.query.SessionPageQryExe;
 import org.laokou.iot.session.dto.SessionCloseCmd;
 import org.laokou.iot.session.dto.SessionGetQry;
-import org.laokou.iot.session.dto.SessionListQry;
 import org.laokou.iot.session.dto.SessionModifyCmd;
 import org.laokou.iot.session.dto.SessionOpenCmd;
 import org.laokou.iot.session.dto.SessionPageQry;
@@ -98,8 +97,8 @@ public class SessionsServiceImpl implements SessionsServiceI {
 	}
 
 	@Override
-	public Result<List<SessionCO>> listSession(SessionListQry qry) {
-		return sessionListQryExe.execute(qry);
+	public Result<List<SessionCO>> listSession() {
+		return sessionListQryExe.execute();
 	}
 
 	@Override

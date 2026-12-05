@@ -17,9 +17,11 @@
 
 package org.laokou.iot.product.category.command.query;
 
+import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import lombok.RequiredArgsConstructor;
 import org.laokou.common.i18n.dto.Page;
 import org.laokou.common.i18n.dto.Result;
+import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.product.category.convertor.ProductCategoryConvertor;
 import org.laokou.iot.product.category.dto.ProductCategoryPageQry;
 import org.laokou.iot.product.category.dto.clientobject.ProductCategoryCO;
@@ -41,9 +43,15 @@ public class ProductCategoryPageQryExe {
 	private final ProductCategoryMapper productCategoryMapper;
 
 	public Result<Page<ProductCategoryCO>> execute(ProductCategoryPageQry qry) {
-		List<ProductCategoryDO> list = productCategoryMapper.selectObjectPage(qry);
-		long total = productCategoryMapper.selectObjectCount(qry);
-		return Result.ok(Page.create(ProductCategoryConvertor.toClientObjects(list), total));
+		try {
+			DynamicDataSourceContextHolder.push(DSConstants.IOT);
+			List<ProductCategoryDO> list = productCategoryMapper.selectObjectPage(qry);
+			long total = productCategoryMapper.selectObjectCount(qry);
+			return Result.ok(Page.create(ProductCategoryConvertor.toClientObjects(list), total));
+		}
+		finally {
+			DynamicDataSourceContextHolder.poll();
+		}
 	}
 
 }

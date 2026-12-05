@@ -45,9 +45,11 @@ public class UserResetPwdCmdExe {
 	public void executeVoid(UserResetPwdCmd cmd) throws Exception {
 		UserA userA = UserDomainFactory.createUserA()
 			.create(UserConvertor.toEntity(cmd.getId(), cmd.getPassword()), OperateType.RESET_PWD);
-		// 校验用户参数
-		userA.checkUserParam();
-		transactionalUtils.executeInTransaction(() -> userDomainService.updateUser(userA.encryptByRestPwd()), "重置用户密码");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验用户参数
+			userA.checkUserParam();
+			userDomainService.updateUser(userA.encryptByRestPwd());
+		}, "重置用户密码");
 	}
 
 }

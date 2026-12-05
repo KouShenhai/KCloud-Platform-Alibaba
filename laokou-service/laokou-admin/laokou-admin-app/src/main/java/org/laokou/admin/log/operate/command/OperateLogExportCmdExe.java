@@ -55,7 +55,7 @@ public class OperateLogExportCmdExe {
 			throw new RuntimeException(e);
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

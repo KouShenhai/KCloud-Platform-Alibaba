@@ -18,9 +18,11 @@
 package org.laokou.snowflake.id.config;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
+import com.alibaba.cloud.nacos.NacosDiscoveryProperties;
 import com.alibaba.cloud.nacos.NacosServiceManager;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.api.naming.NamingService;
+import com.alibaba.nacos.api.naming.listener.EventListener;
 import com.alibaba.nacos.api.naming.pojo.Instance;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -28,6 +30,7 @@ import org.laokou.common.core.util.MapUtils;
 import org.laokou.common.i18n.util.InstantUtils;
 import org.laokou.common.i18n.util.ObjectUtils;
 import org.springframework.core.env.Environment;
+import org.springframework.util.StringUtils;
 
 import java.net.InetAddress;
 import java.time.Instant;
@@ -143,6 +146,16 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 	private final Environment environment;
 
 	/**
+	 * Nacos 服务发现配置.
+	 */
+	private final NacosDiscoveryProperties nacosDiscoveryProperties;
+
+	/**
+	 * Nacos 实例变更监听器.
+	 */
+	private final EventListener instanceChangeListener;
+
+	/**
 	 * 当前实例IP.
 	 */
 	private String currentIp;
@@ -154,7 +167,8 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 
 	public NacosSnowflakeIdGenerator(@NonNull NacosConfigManager nacosConfigManager,
 			@NonNull NacosServiceManager nacosServiceManager,
-			@NonNull SpringSnowflakeIdProperties springSnowflakeIdProperties, @NonNull Environment environment) {
+			@NonNull SpringSnowflakeIdProperties springSnowflakeIdProperties, @NonNull Environment environment,
+			@NonNull NacosDiscoveryProperties nacosDiscoveryProperties) {
 		this.machineBit = 5L;
 		this.datacenterBit = 5L;
 		this.sequenceBit = 13L;
@@ -163,6 +177,8 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 		this.maxSequence = ~(-1L << sequenceBit);
 		this.startTimestamp = springSnowflakeIdProperties.getStartTimestamp();
 		this.environment = environment;
+		this.nacosDiscoveryProperties = nacosDiscoveryProperties;
+		this.instanceChangeListener = _ -> log.debug("NacosSnowflakeGenerator received instance change event.");
 		this.serviceId = getServiceId();
 		this.groupName = nacosConfigManager.getNacosConfigProperties().getGroup();
 		this.namingService = nacosServiceManager.getNamingService();
@@ -174,7 +190,8 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 			log.warn("NacosSnowflakeGenerator has already been initialized.");
 			return;
 		}
-		this.currentIp = InetAddress.getLocalHost().getHostAddress();
+		String ip = nacosDiscoveryProperties.getIp();
+		this.currentIp = StringUtils.hasText(ip) ? ip : InetAddress.getLocalHost().getHostAddress();
 		this.currentPort = getServerPort();
 
 		// 分配 datacenterId 和 machineId
@@ -190,8 +207,7 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 					log.info("NacosSnowflakeGenerator successfully registered with datacenterId: {}, machineId: {}",
 							datacenterId, machineId);
 					// 订阅实例变更事件
-					namingService.subscribe(serviceId, groupName,
-							_ -> log.debug("NacosSnowflakeGenerator received instance change event."));
+					namingService.subscribe(serviceId, groupName, instanceChangeListener);
 					initialized.set(true);
 					log.info("NacosSnowflakeGenerator initialized with datacenterId: {}, machineId: {}", datacenterId,
 							machineId);
@@ -205,11 +221,10 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 
 	@Override
 	public synchronized void close() throws NacosException {
-		namingService.unsubscribe(serviceId, groupName,
-				_ -> log.debug(
-						"NacosSnowflakeGenerator unsubscribed from serviceId: {}, groupName: {}, ip: {}, port: {}",
-						serviceId, groupName, currentIp, currentPort));
-		initialized.set(false);
+		if (initialized.compareAndSet(true, false)) {
+			namingService.unsubscribe(serviceId, groupName, instanceChangeListener);
+			unregisterMetadata();
+		}
 	}
 
 	/**
@@ -358,7 +373,8 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 	}
 
 	private String getGrpcVersion() {
-		return environment.getProperty("spring.cloud.nacos.discovery.metadata.version", "v1");
+		return environment.getProperty("spring.cloud.nacos.discovery.metadata.grpc_version",
+				environment.getProperty("spring.cloud.nacos.discovery.metadata.version", "v1"));
 	}
 
 	private String getServiceId() {
@@ -436,7 +452,7 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 
 	private void unregisterMetadata() {
 		try {
-			namingService.deregisterInstance(serviceId, groupName, currentIp, currentPort);
+			namingService.deregisterInstance(serviceId, groupName, currentIp, currentPort, getClusterName());
 			log.info("Deregistered instance with IP: {}, Port: {}", currentIp, currentPort);
 		}
 		catch (Exception ex) {

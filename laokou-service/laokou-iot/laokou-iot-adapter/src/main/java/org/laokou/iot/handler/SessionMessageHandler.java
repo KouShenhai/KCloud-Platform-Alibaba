@@ -38,6 +38,7 @@ import org.laokou.iot.session.dto.event.OpenSessionEvent;
 import org.laokou.iot.session.gatewayimpl.database.SessionMapper;
 import org.laokou.iot.session.gatewayimpl.database.dataobject.SessionDO;
 import org.laokou.iot.session.model.enums.MqTopic;
+import org.laokou.iot.session.model.enums.State;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 import org.apache.pulsar.spring.annotation.PulsarListener;
@@ -87,7 +88,7 @@ public final class SessionMessageHandler implements ApplicationListener<@NonNull
 					open(sessionMapper.selectById(id));
 				}
 				finally {
-					DynamicDataSourceContextHolder.clear();
+					DynamicDataSourceContextHolder.poll();
 				}
 			}
 			ack.acknowledge();
@@ -127,13 +128,13 @@ public final class SessionMessageHandler implements ApplicationListener<@NonNull
 		try {
 			DynamicDataSourceContextHolder.push(DSConstants.IOT);
 			List<SessionDO> list = sessionMapper
-				.selectList(Wrappers.lambdaQuery(SessionDO.class).eq(SessionDO::getState, 1));
+				.selectList(Wrappers.lambdaQuery(SessionDO.class).eq(SessionDO::getState, State.OPEN.getCode()));
 			for (SessionDO sessionDO : list) {
 				open(sessionDO);
 			}
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

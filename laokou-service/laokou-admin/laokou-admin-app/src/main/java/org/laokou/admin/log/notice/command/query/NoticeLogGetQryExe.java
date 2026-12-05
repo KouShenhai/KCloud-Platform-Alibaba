@@ -44,7 +44,7 @@ public class NoticeLogGetQryExe {
 			return Result.ok(NoticeLogConvertor.toClientObject(adminNoticeLogMapper.selectById(qry.getId())));
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

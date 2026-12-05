@@ -31,7 +31,6 @@ import org.laokou.common.trace.annotation.TraceLog;
 import org.laokou.iot.session.api.SessionsServiceI;
 import org.laokou.iot.session.dto.SessionCloseCmd;
 import org.laokou.iot.session.dto.SessionGetQry;
-import org.laokou.iot.session.dto.SessionListQry;
 import org.laokou.iot.session.dto.SessionModifyCmd;
 import org.laokou.iot.session.dto.SessionOpenCmd;
 import org.laokou.iot.session.dto.SessionPageQry;
@@ -115,8 +114,8 @@ public class SessionsController {
 	@TraceLog
 	@PostMapping("/v1/sessions/list")
 	@Operation(summary = "查询会话列表", description = "查询会话列表")
-	public Result<List<SessionCO>> pageSession(@Validated @RequestBody SessionListQry qry) {
-		return sessionsServiceI.listSession(qry);
+	public Result<List<SessionCO>> pageSession() {
+		return sessionsServiceI.listSession();
 	}
 
 	@TraceLog

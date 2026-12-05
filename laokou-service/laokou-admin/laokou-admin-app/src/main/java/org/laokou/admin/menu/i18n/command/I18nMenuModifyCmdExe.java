@@ -43,9 +43,11 @@ public class I18nMenuModifyCmdExe {
 	@CommandLog
 	public void executeVoid(I18nMenuModifyCmd cmd) {
 		I18nMenuA i18nMenuA = I18nMenuDomainFactory.createI18nMenuA().create(I18nMenuConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		i18nMenuA.checkI18nMenuParam();
-		transactionalUtils.executeInTransaction(() -> i18nMenuDomainService.updateI18nMenu(i18nMenuA), "更新国际化菜单");
+		transactionalUtils.executeInTransaction(() -> {
+			// 校验参数
+			i18nMenuA.checkI18nMenuParam();
+			i18nMenuDomainService.updateI18nMenu(i18nMenuA);
+		}, "更新国际化菜单");
 	}
 
 }

@@ -48,10 +48,11 @@ public class ProductCategorySaveCmdExe {
 	public void executeVoid(ProductCategorySaveCmd cmd) {
 		ProductCategoryA productCategoryA = ProductCategoryDomainFactory.createProductCategoryA()
 			.create(ProductCategoryConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		productCategoryA.checkProductCategoryParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT,
-				() -> productCategoryDomainService.createProductCategory(productCategoryA), "创建产品类别");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			productCategoryA.checkProductCategoryParam();
+			productCategoryDomainService.createProductCategory(productCategoryA);
+		}, "创建产品类别");
 	}
 
 }

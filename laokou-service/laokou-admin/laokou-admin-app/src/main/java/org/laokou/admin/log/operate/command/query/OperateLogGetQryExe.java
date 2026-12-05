@@ -44,7 +44,7 @@ public class OperateLogGetQryExe {
 			return Result.ok(OperateLogConvertor.toClientObject(operateLogMapper.selectById(qry.getId())));
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

@@ -23,6 +23,7 @@ import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.grpc.client.GrpcClientFactory;
+import org.springframework.grpc.client.UnspecifiedStubFactory;
 import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Field;
@@ -68,7 +69,7 @@ public record GrpcClientBeanPostProcessor(GrpcClientFactory grpcClientFactory) i
 
 	private <T> T getClient(Class<T> type, @NonNull GrpcClient grpcClient) {
 		String target = String.format("discovery://%s", grpcClient.serviceId());
-		return grpcClientFactory.getClient(target, type, null);
+		return grpcClientFactory.getClient(target, type, UnspecifiedStubFactory.class);
 	}
 
 }

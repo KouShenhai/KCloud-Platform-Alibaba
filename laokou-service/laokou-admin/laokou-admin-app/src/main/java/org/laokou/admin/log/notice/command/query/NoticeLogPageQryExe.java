@@ -57,7 +57,7 @@ public class NoticeLogPageQryExe {
 			return Result.ok(Page.create(Collections.emptyList(), 0));
 		}
 		finally {
-			DynamicDataSourceContextHolder.clear();
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

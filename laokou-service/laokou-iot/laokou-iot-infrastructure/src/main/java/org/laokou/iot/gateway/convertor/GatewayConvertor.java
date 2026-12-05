@@ -25,6 +25,7 @@ import org.laokou.common.mqtt.client.SpringMqttClientProperties;
 import org.laokou.common.mqtt.client.message.DownCommandGatewayMessage;
 import org.laokou.common.mqtt.client.message.UpCommandReplyGatewayMessage;
 import org.laokou.iot.device.gatewayimpl.database.dataobject.DeviceDO;
+import org.laokou.iot.gateway.dto.GatewayDownCommandCmd;
 import org.laokou.iot.gateway.dto.clientobject.GatewayCO;
 import org.laokou.iot.gateway.dto.clientobject.GatewayCommandCO;
 import org.laokou.iot.gateway.dto.clientobject.GatewayPropertiesCO;
@@ -89,11 +90,11 @@ public final class GatewayConvertor {
 	}
 
 	public static DownCommandGatewayMessage toMessage(GatewayCommandA gatewayCommandA,
-			SpringMqttClientProperties springMqttClientProperties, Map<String, Object> param) {
+			SpringMqttClientProperties springMqttClientProperties, GatewayDownCommandCmd cmd) {
 		DownCommandGatewayMessage downCommandGatewayMessage = new DownCommandGatewayMessage();
 		GatewayCommandE gatewayCommandE = gatewayCommandA.getGatewayCommandE();
 		downCommandGatewayMessage.setCommand(gatewayCommandE.getCommand());
-		downCommandGatewayMessage.setParam(param);
+		downCommandGatewayMessage.setParam(cmd.getParam());
 		downCommandGatewayMessage.setDeviceName(gatewayCommandE.getDeviceName());
 		downCommandGatewayMessage.setGatewaySn(gatewayCommandE.getGatewaySn());
 		downCommandGatewayMessage.setDeviceSn(gatewayCommandE.getDeviceSn());
@@ -101,7 +102,8 @@ public final class GatewayConvertor {
 		downCommandGatewayMessage.setTimestamp(System.currentTimeMillis());
 		downCommandGatewayMessage.setRequestId(gatewayCommandA.getId());
 		downCommandGatewayMessage.setTenantCode(UserUtils.getTenantCode());
-		downCommandGatewayMessage.setMetadata(Map.of("clientId", springMqttClientProperties.getClientId()));
+		downCommandGatewayMessage
+			.setMetadata(Map.of("clientId", springMqttClientProperties.getClientId(), "execMode", cmd.getExecMode()));
 		return downCommandGatewayMessage;
 	}
 

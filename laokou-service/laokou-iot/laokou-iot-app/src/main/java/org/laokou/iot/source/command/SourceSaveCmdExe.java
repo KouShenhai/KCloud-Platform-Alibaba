@@ -46,10 +46,11 @@ public class SourceSaveCmdExe {
 	@CommandLog
 	public void executeVoid(SourceSaveCmd cmd) {
 		SourceA sourceA = SourceDomainFactory.createSourceA().create(SourceConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		sourceA.checkSourceParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sourceDomainService.createSource(sourceA),
-				"创建数据源");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			sourceA.checkSourceParam();
+			sourceDomainService.createSource(sourceA);
+		}, "创建数据源");
 	}
 
 }

@@ -15,17 +15,32 @@
  *
  */
 
-package org.laokou.iot.session.dto;
+package org.laokou.iot.gateway.model.enums;
 
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import org.laokou.common.i18n.dto.CommonCommand;
+import org.laokou.common.i18n.util.EnumParser;
 
 /**
  * @author laokou
  */
 @Getter
-@RequiredArgsConstructor
-public class SessionListQry extends CommonCommand {
+public enum ExecMode {
+
+	SYNC("sync", "同步"),
+
+	ASYNC("async", "异步");
+
+	private final String code;
+
+	private final String desc;
+
+	ExecMode(String code, String desc) {
+		this.code = code;
+		this.desc = desc;
+	}
+
+	public static ExecMode getByCode(String code) {
+		return EnumParser.parse(ExecMode.class, ExecMode::getCode, code);
+	}
 
 }
