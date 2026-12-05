@@ -147,7 +147,7 @@
     <!-- micrometer-tracing版本 -->
     <micrometer-tracing.version>1.8.0</micrometer-tracing.version>
     <!-- netty版本 -->
-    <netty.version>4.2.20.Final</netty.version>
+    <netty.version>4.2.21.Final</netty.version>
     <!-- grpc版本 -->
     <grpc.version>1.85.1</grpc.version>
     <!-- jackson版本 -->
