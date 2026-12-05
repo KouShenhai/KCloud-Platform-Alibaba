@@ -31,7 +31,7 @@ import java.util.List;
 @Repository
 interface TestUserMapper extends CrudMapper<Long, Integer, MybatisUtilsTest.TestUserDO> {
 
-	int deleteTestUser(@Param("ids") List<Long> ids);
+	void deleteTestUser(@Param("ids") List<Long> ids);
 
 	void deleteAllUser();
 

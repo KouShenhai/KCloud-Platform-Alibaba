@@ -41,11 +41,12 @@ public class TransactionalUtils {
 	}
 
 	public void executeInTransaction(String dsName, ExecutorVoid executor, String name) {
-		try{
+		try {
 			DynamicDataSourceContextHolder.push(dsName);
 			executeTransaction(executor, name);
-		} finally {
-			DynamicDataSourceContextHolder.clear();
+		}
+		finally {
+			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

@@ -48,10 +48,11 @@ public class SessionModifyCmdExe {
 	public void executeVoid(SessionModifyCmd cmd) {
 		SessionA sessionA = SessionDomainFactory.createSessionA()
 			.create(SessionConvertor.toEntity(cmd.getCo()), OperateType.MODIFY);
-		// 校验参数
-		sessionA.checkSessionParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sessionDomainService.updateSession(sessionA),
-				"更新会话");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			sessionA.checkSessionParam();
+			sessionDomainService.updateSession(sessionA);
+		}, "更新会话");
 	}
 
 }

@@ -47,10 +47,11 @@ public class GatewayModifyCmdExe {
 	@CommandLog
 	public void executeVoid(GatewayModifyCmd cmd) {
 		GatewayA gatewayA = GatewayDomainFactory.createGatewayA().create(GatewayConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		gatewayA.checkGatewayParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> gatewayDomainService.updateGateway(gatewayA),
-				"更新网关");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			gatewayA.checkGatewayParam();
+			gatewayDomainService.updateGateway(gatewayA);
+		}, "更新网关");
 	}
 
 }

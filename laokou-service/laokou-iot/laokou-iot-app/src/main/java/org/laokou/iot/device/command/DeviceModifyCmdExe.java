@@ -47,10 +47,11 @@ public class DeviceModifyCmdExe {
 	@CommandLog
 	public void executeVoid(DeviceModifyCmd cmd) {
 		DeviceA deviceA = DeviceDomainFactory.createDeviceA().create(DeviceConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		deviceA.checkDeviceParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> deviceDomainService.updateDevice(deviceA),
-				"更新设备");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			deviceA.checkDeviceParam();
+			deviceDomainService.updateDevice(deviceA);
+		}, "更新设备");
 	}
 
 }

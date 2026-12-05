@@ -47,10 +47,11 @@ public class ProductModifyCmdExe {
 	@CommandLog
 	public void executeVoid(ProductModifyCmd cmd) {
 		ProductA productA = ProductDomainFactory.createProductA().create(ProductConvertor.toEntity(cmd.getCo()));
-		// 校验参数
-		productA.checkProductParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> productDomainService.updateProduct(productA),
-				"更新产品");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			productA.checkProductParam();
+			productDomainService.updateProduct(productA);
+		}, "更新产品");
 	}
 
 }

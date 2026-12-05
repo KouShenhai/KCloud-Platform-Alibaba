@@ -48,10 +48,11 @@ public class SessionSaveCmdExe {
 	public void executeVoid(SessionSaveCmd cmd) {
 		SessionA sessionA = SessionDomainFactory.createSessionA()
 			.create(SessionConvertor.toEntity(cmd.getCo()), OperateType.SAVE);
-		// 校验参数
-		sessionA.checkSessionParam();
-		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> sessionDomainService.createSession(sessionA),
-				"创建会话");
+		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> {
+			// 校验参数
+			sessionA.checkSessionParam();
+			sessionDomainService.createSession(sessionA);
+		}, "创建会话");
 
 	}
 
