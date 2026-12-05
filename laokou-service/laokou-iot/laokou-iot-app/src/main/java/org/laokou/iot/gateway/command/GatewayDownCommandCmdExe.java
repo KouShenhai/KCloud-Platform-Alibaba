@@ -105,8 +105,8 @@ public class GatewayDownCommandCmdExe {
 							gatewayCommandA, "网关已离线"));
 			}
 			return switch (ExecMode.getByCode(cmd.getExecMode())) {
-				case SYNC -> doDownSync(gatewayCommandA, gatewayDO, cmd);
-				case ASYNC -> doDownAsync();
+				case SYNC -> doDown(gatewayCommandA, gatewayDO, cmd);
+				case ASYNC -> doAsyncDown();
 			};
 		}
 		catch (GlobalException gex) {
@@ -166,11 +166,11 @@ public class GatewayDownCommandCmdExe {
 		return deviceDO;
 	}
 
-	private CompletableFuture<GatewayCommandReplyCO> doDownAsync() {
+	private CompletableFuture<GatewayCommandReplyCO> doAsyncDown() {
 		return CompletableFuture.completedFuture(new GatewayCommandReplyCO(Collections.emptyMap(), "指令已下发"));
 	}
 
-	private CompletableFuture<GatewayCommandReplyCO> doDownSync(GatewayCommandA gatewayCommandA, GatewayDO gatewayDO,
+	private CompletableFuture<GatewayCommandReplyCO> doDown(GatewayCommandA gatewayCommandA, GatewayDO gatewayDO,
 			GatewayDownCommandCmd cmd) {
 		// 监听回复指令
 		CompletableFuture<UpCommandReplyGatewayMessage> future = gatewayCommandFutureManager
@@ -198,8 +198,10 @@ public class GatewayDownCommandCmdExe {
 				}
 			}, virtualThreadExecutor)
 			.thenCompose(_ -> future)
-			.whenCompleteAsync((reply, _) -> createGatewayCommand(reply, gatewayCommandA, null), virtualThreadExecutor)
-			.thenApply(reply -> new GatewayCommandReplyCO(reply.getPayload(), reply.getMessage()));
+			.thenApplyAsync(reply -> {
+				virtualThreadExecutor.execute(() -> createGatewayCommand(reply, gatewayCommandA, null));
+				return new GatewayCommandReplyCO(reply.getPayload(), reply.getMessage());
+			}, virtualThreadExecutor);
 	}
 
 }

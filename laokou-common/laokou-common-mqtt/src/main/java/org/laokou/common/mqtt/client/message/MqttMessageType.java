@@ -42,6 +42,34 @@ public enum MqttMessageType {
 
 		@Override
 		public String getMqTopic() {
+			return null;
+		}
+
+		@Override
+		MqttQoS getMqttQos() {
+			return MqttQoS.AT_LEAST_ONCE;
+		}
+
+		@Override
+		public int getNumPartitions() {
+			return 0;
+		}
+
+		@Override
+		public boolean isShared() {
+			return false;
+		}
+
+	},
+
+	UP_COMMAND_REPLY_ASYNC_GATEWAY_MESSAGE("up_command_reply_async_gateway_message", "网关指令回复异步【上行】") {
+		@Override
+		public String getTopic() {
+			return "up/+/+/command/reply";
+		}
+
+		@Override
+		public String getMqTopic() {
 			return UP_COMMAND_REPLY_GATEWAY_MESSAGE_TOPIC;
 		}
 
@@ -57,7 +85,7 @@ public enum MqttMessageType {
 
 		@Override
 		public boolean isShared() {
-			return false;
+			return true;
 		}
 
 	},

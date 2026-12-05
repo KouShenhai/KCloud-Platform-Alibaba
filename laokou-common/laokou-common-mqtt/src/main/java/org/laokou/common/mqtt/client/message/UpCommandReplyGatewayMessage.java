@@ -81,11 +81,6 @@ public final class UpCommandReplyGatewayMessage implements Serializable {
 	private Map<String, Object> payload;
 
 	/**
-	 * 执行模式.
-	 */
-	private String execMode;
-
-	/**
 	 * 信息.
 	 */
 	private String message;

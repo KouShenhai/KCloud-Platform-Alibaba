@@ -29,7 +29,6 @@ import org.laokou.common.core.util.CollectionExtUtils;
 import org.laokou.common.core.util.ForyJsonUtils;
 import org.laokou.common.i18n.util.RedisKeyUtils;
 import org.laokou.common.i18n.util.ResourceExtUtils;
-import org.laokou.common.mqtt.client.GatewayCommandFutureManager;
 import org.laokou.common.mqtt.client.MqttForyFactory;
 import org.laokou.common.mqtt.client.message.MqttMessageType;
 import org.laokou.common.mqtt.client.message.UpCommandReplyGatewayMessage;
@@ -37,7 +36,6 @@ import org.laokou.common.mqtt.client.message.UpReportPropertiesDeviceMessage;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesGatewayMessage;
 import org.laokou.common.redis.util.RedisUtils;
 import org.laokou.iot.device.command.DevicePropertySaveCmdExe;
-import org.laokou.iot.gateway.model.enums.ExecMode;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
@@ -64,15 +62,11 @@ public final class MqttMessageHandler {
 
 	private final ExecutorService virtualTaskExecutor;
 
-	private final GatewayCommandFutureManager gatewayCommandFutureManager;
-
 	public MqttMessageHandler(RedisUtils redisUtils, DevicePropertySaveCmdExe devicePropertySaveCmdExe,
-			ExecutorService virtualTaskExecutor, GatewayCommandFutureManager gatewayCommandFutureManager)
-			throws IOException {
+			ExecutorService virtualTaskExecutor) throws IOException {
 		this.redisUtils = redisUtils;
 		this.devicePropertySaveCmdExe = devicePropertySaveCmdExe;
 		this.virtualTaskExecutor = virtualTaskExecutor;
-		this.gatewayCommandFutureManager = gatewayCommandFutureManager;
 		this.script = new DefaultRedisScript<>(
 				ResourceExtUtils.getResource("lua/set_properties.lua").getContentAsString(StandardCharsets.UTF_8),
 				Long.class);
@@ -138,24 +132,9 @@ public final class MqttMessageHandler {
 	public void handleUpCommandReplyGatewayMessage(byte[] msg, Acknowledgement ack) {
 		if (MqttForyFactory.INSTANCE
 			.deserialize(msg) instanceof UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
-			switch (ExecMode.getByCode(upCommandReplyGatewayMessage.getExecMode())) {
-				case SYNC -> handleGatewayCommandReply(upCommandReplyGatewayMessage);
-				case ASYNC -> handleAsyncGatewayCommandReply(upCommandReplyGatewayMessage);
-			}
+
 		}
 		ack.acknowledge();
-	}
-
-	private void handleAsyncGatewayCommandReply(UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
-
-	}
-
-	private void handleGatewayCommandReply(UpCommandReplyGatewayMessage upCommandReplyGatewayMessage) {
-		CompletableFuture<UpCommandReplyGatewayMessage> future = gatewayCommandFutureManager
-			.remove(upCommandReplyGatewayMessage.getRequestId());
-		if (future != null) {
-			future.complete(upCommandReplyGatewayMessage);
-		}
 	}
 
 	private void setPropertiesCache(List<Object> list) {
