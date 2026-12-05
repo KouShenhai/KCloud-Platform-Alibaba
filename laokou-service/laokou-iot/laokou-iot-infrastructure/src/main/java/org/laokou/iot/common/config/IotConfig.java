@@ -105,7 +105,7 @@ public class IotConfig {
 		return consumer -> consumer
 			// 消费者接收队列
 			.receiverQueueSize(100000)
-			// 一次 batchReceive 最多 1 千条
+			// 一次 batchReceive 最多 5 万条
 			.batchReceivePolicy(BatchReceivePolicy.builder()
 				.maxNumMessages(50000)
 				.maxNumBytes(100 * 1024 * 1024)
