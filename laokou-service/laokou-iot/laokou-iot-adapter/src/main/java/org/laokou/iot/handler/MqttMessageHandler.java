@@ -84,6 +84,7 @@ public final class MqttMessageHandler {
 			consumerCustomizer = "mqttMessageConsumerCustomizer"
 		)
 	})
+	// @formatter:on
 	public void handleIotUpReportPropertiesDeviceMessage(List<byte[]> messages) {
 		if (CollectionExtUtils.isEmpty(messages)) {
 			return;
@@ -93,11 +94,12 @@ public final class MqttMessageHandler {
 			.map(UpReportPropertiesDeviceMessage.class::cast)
 			.toList();
 		// 使用虚拟线程并发执行，但等待全部完成后再返回以保证 ACK 语义
-		CompletableFuture<Void> cacheFuture = CompletableFuture.runAsync(() -> setPropertiesCache(list), virtualTaskExecutor);
-		CompletableFuture<Void> dbFuture =  CompletableFuture.runAsync(() -> devicePropertySaveCmdExe.executeBatch(deviceMessages), virtualTaskExecutor);
+		CompletableFuture<Void> cacheFuture = CompletableFuture.runAsync(() -> setPropertiesCache(list),
+				virtualTaskExecutor);
+		CompletableFuture<Void> dbFuture = CompletableFuture
+			.runAsync(() -> devicePropertySaveCmdExe.executeBatch(deviceMessages), virtualTaskExecutor);
 		CompletableFuture.allOf(cacheFuture, dbFuture).join();
 	}
-	// @formatter:on
 
 	// @formatter:off
 	@PulsarListeners(value = {
@@ -109,14 +111,14 @@ public final class MqttMessageHandler {
 			subscriptionType = SubscriptionType.Exclusive
 		)
 	})
+	// @formatter:on
 	public void handleIotUpReportPropertiesGatewayMessage(byte[] message, Acknowledgement ack) {
 		if (message == null) {
 			return;
 		}
-			setPropertiesCache(Collections.singletonList(MqttForyFactory.INSTANCE.deserialize(message)));
-			ack.acknowledge();
+		setPropertiesCache(Collections.singletonList(MqttForyFactory.INSTANCE.deserialize(message)));
+		ack.acknowledge();
 	}
-	// @formatter:on
 
 	// @formatter:off
 	@PulsarListeners(value = {
