@@ -109,7 +109,7 @@ public class IotConfig {
 			.batchReceivePolicy(BatchReceivePolicy.builder()
 				.maxNumMessages(50000)
 				.maxNumBytes(100 * 1024 * 1024)
-				.timeout(3, TimeUnit.SECONDS)
+				.timeout(5, TimeUnit.SECONDS)
 				.build())
 			// Shared 方便多个消费者实例水平扩展
 			.subscriptionType(SubscriptionType.Shared)
