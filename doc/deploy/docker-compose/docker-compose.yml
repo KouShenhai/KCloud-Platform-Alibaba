@@ -398,7 +398,7 @@ services:
     networks:
       - iot_network
   redis:
-    image: redis:8.12.0
+    image: redis:8.12.1
     container_name: redis
     # 保持容器在没有守护程序的情况下运行
     tty: true
