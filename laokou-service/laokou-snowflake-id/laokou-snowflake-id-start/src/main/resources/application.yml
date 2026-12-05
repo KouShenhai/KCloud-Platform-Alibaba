@@ -74,6 +74,7 @@ spring:
     server:
       servlet:
         enabled: false
+        validate-http2: false
       port: ${GRPC_PORT:20000}
       enabled: true
   security:
