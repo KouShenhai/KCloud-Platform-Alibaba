@@ -104,17 +104,17 @@ public class IotConfig {
 	PulsarListenerConsumerBuilderCustomizer<@NonNull String> mqttMessageConsumerCustomizer() {
 		return consumer -> consumer
 			// 消费者接收队列
-			.receiverQueueSize(2000)
+			.receiverQueueSize(100000)
 			// 一次 batchReceive 最多 1 千条
 			.batchReceivePolicy(BatchReceivePolicy.builder()
-				.maxNumMessages(1000)
-				.maxNumBytes(10 * 1024 * 1024)
+				.maxNumMessages(50000)
+				.maxNumBytes(100 * 1024 * 1024)
 				.timeout(3, TimeUnit.SECONDS)
 				.build())
 			// Shared 方便多个消费者实例水平扩展
 			.subscriptionType(SubscriptionType.Shared)
 			// ACK 超时时间
-			.ackTimeout(10, TimeUnit.SECONDS);
+			.ackTimeout(30, TimeUnit.SECONDS);
 	}
 
 }
