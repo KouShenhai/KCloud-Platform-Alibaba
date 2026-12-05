@@ -97,9 +97,9 @@
     <!-- native-maven-plugin版本 -->
     <native-maven-plugin.version>1.1.1</native-maven-plugin.version>
     <!-- versions-maven-plugin版本 -->
-    <native-maven-plugin.version>1.1.18</native-maven-plugin.version>
+    <native-maven-plugin.version>1.1.20</native-maven-plugin.version>
     <!--versions-maven-plugin版本-->
-    <versions-maven-plugin.version>2.25.1</versions-maven-plugin.version>
+    <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
     <!-- spring-javaformat-maven-plugin版本 -->
     <spring-javaformat-maven-plugin.version>0.0.48</spring-javaformat-maven-plugin.version>
     <!-- maven-archetype-plugin版本 -->
@@ -111,7 +111,7 @@
     <!-- spring-javaformat-checkstyle版本 -->
     <spring-javaformat-checkstyle.version>0.0.48</spring-javaformat-checkstyle.version>
     <!-- protobuf-maven-plugin版本 -->
-    <protobuf-maven-plugin.version>5.1.12</protobuf-maven-plugin.version>
+    <protobuf-maven-plugin.version>5.1.13</protobuf-maven-plugin.version>
     <!-- central-publishing-maven-plugin版本 -->
     <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
     <!-- maven-source-plugin版本 -->
@@ -141,7 +141,7 @@
     <!-- testcontainers版本 -->
     <testcontainers.version>2.0.5</testcontainers.version>
     <!-- mybatis-plus版本 -->
-    <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
+    <mybatis-plus.version>3.5.19</mybatis-plus.version>
     <!-- nacos版本 -->
     <nacos.version>3.3.0</nacos.version>
     <!-- micrometer-tracing版本 -->
@@ -165,7 +165,7 @@
     <!-- postgresql版本 -->
     <postgresql.version>42.7.14</postgresql.version>
     <!-- spring-boot-admin版本 -->
-    <spring-boot-admin.version>4.1.5</spring-boot-admin.version>
+    <spring-boot-admin.version>4.1.6</spring-boot-admin.version>
     <!-- jsoup版本 -->
     <jsoup.version>1.24.1</jsoup.version>
     <!-- jasypt版本 -->
@@ -175,9 +175,9 @@
     <!-- guava版本 -->
     <guava.version>33.8.0-jre</guava.version>
     <!-- oshi版本 -->
-    <oshi.version>7.8.0</oshi.version>
+    <oshi.version>7.8.1</oshi.version>
     <!-- elasticsearch版本 -->
-    <elasticsearch.version>9.5.6</elasticsearch.version>
+    <elasticsearch.version>9.5.7</elasticsearch.version>
     <!-- jakarta.servlet-api版本 -->
     <jakarta-servlet-api.version>6.1.0</jakarta-servlet-api.version>
     <!-- fesod版本 -->
@@ -229,7 +229,7 @@
     <!-- wiremock版本 -->
     <wiremock.version>3.13.2</wiremock.version>
     <!-- jsch版本 -->
-    <jsch.version>2.28.8</jsch.version>
+    <jsch.version>2.28.9</jsch.version>
     <!-- minio版本 -->
     <minio.version>9.0.4</minio.version>
     <!-- swagger-annotations-jakarta版本 -->
