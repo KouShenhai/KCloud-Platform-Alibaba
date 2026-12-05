@@ -36,7 +36,7 @@ public class SnowflakeIdConfig {
 			NacosDiscoveryProperties nacosDiscoveryProperties) {
 		nacosServiceManager.setNacosDiscoveryProperties(nacosDiscoveryProperties);
 		return new NacosSnowflakeIdGenerator(nacosConfigManager, nacosServiceManager, springSnowflakeIdProperties,
-				environment);
+				environment, nacosDiscoveryProperties);
 	}
 
 }

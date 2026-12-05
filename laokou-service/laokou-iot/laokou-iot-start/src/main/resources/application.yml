@@ -77,7 +77,7 @@ spring:
             timeout: 30s
           idle:
             timeout: 30s
-          user-agent: ${spring.cloud.nacos.discovery.metadata.version}
+          user-agent: ${spring.cloud.nacos.discovery.metadata.grpc_version}
   cloud:
     # Loadbalancer配置
     loadbalancer:

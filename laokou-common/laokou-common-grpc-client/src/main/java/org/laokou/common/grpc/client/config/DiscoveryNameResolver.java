@@ -29,7 +29,6 @@ import org.springframework.cloud.client.discovery.DiscoveryClient;
 
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -91,27 +90,33 @@ final class DiscoveryNameResolver extends NameResolver {
 
 	private void resolve() {
 		if (this.resolving.compareAndSet(false, true)) {
-			this.serviceInstances.addAll(resolveInternal());
-			this.resolving.set(false);
+			try {
+				resolveInternal();
+			}
+			finally {
+				this.resolving.set(false);
+			}
 		}
 	}
 
-	private List<ServiceInstance> resolveInternal() {
+	private void resolveInternal() {
 		List<ServiceInstance> newServiceInstanceList = this.discoveryClient.getInstances(this.serviceId)
 			.stream()
 			.filter(item -> ObjectUtils.equals(version, getGrpcVersion(item)))
 			.toList();
 		if (CollectionExtUtils.isEmpty(newServiceInstanceList)) {
+			this.serviceInstances.clear();
 			listener.onError(Status.UNAVAILABLE.withDescription("No servers found for " + serviceId));
-			return Collections.emptyList();
+			return;
 		}
 		if (!isUpdateServiceInstance(serviceInstances, newServiceInstanceList)) {
-			return serviceInstances;
+			return;
 		}
+		this.serviceInstances.clear();
+		this.serviceInstances.addAll(newServiceInstanceList);
 		this.listener.onResult(ResolutionResult.newBuilder()
 			.setAddressesOrError(StatusOr.fromValue(toAddresses(newServiceInstanceList)))
 			.build());
-		return newServiceInstanceList;
 	}
 
 	private boolean isUpdateServiceInstance(List<ServiceInstance> serviceInstances,
