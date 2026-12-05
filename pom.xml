@@ -175,7 +175,7 @@
     <!-- guava版本 -->
     <guava.version>33.8.0-jre</guava.version>
     <!-- oshi版本 -->
-    <oshi.version>7.8.0</oshi.version>
+    <oshi.version>7.8.1</oshi.version>
     <!-- elasticsearch版本 -->
     <elasticsearch.version>9.5.7</elasticsearch.version>
     <!-- jakarta.servlet-api版本 -->
